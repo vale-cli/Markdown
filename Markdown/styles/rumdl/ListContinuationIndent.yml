@@ -1,0 +1,95 @@
+extends: script
+message: "Line this up with the text of the list item it belongs to."
+link: https://rumdl.dev/md077/
+level: warning
+# What a list item holds below its first line starts where its text
+# does. A line further in, unless it is code, is reported,
+# and so is one after a blank line that is not far enough in to stay in
+# the item. Fenced code, headings, and quotations are passed over, as
+# rumdl passes over them.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "\n") {
+    fence := text.re_compile("^( *)(`{3,}|~{3,})(.*)$")
+    item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +|$)")
+    rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
+    // The open items, outermost first: where each one's marker is, and
+    // where its text starts.
+    stack := []
+    open := ""
+    indent := 0
+    blank := false
+    matter := text.has_prefix(scope, "---\n")
+    pos := 0
+    for i, written in text.split(scope, "\n") {
+      at := pos
+      pos += len(written) + 1
+      if matter {
+        if i > 0 && text.trim_right(written, " \t") == "---" { matter = false }
+        continue
+      }
+      // How far in the line starts, a tab reaching the next multiple of four.
+      rest := text.trim_left(written, " \t")
+      n := 0
+      for c in written[:len(written) - len(rest)] {
+        if c == '\t' { n += 4 - n % 4 } else { n++ }
+      }
+      line := text.repeat(" ", n) + rest
+      f := fence.find(line)
+      if open != "" {
+        if f && f[0][2].text[:1] == open[:1] && len(f[0][2].text) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+        continue
+      }
+      if rest == "" {
+        blank = true
+        continue
+      }
+      if f {
+        open = f[0][2].text
+        indent = n
+        blank = false
+        continue
+      }
+      top := len(stack) > 0 ? stack[len(stack)-1] : undefined
+      // A quotation that is not inside an item, and all it holds.
+      if text.has_prefix(rest, ">") && (!top || n <= top.indent) { continue }
+      m := item.find(line)
+      if m && !rule.match(line) {
+        for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
+        mark := m[0][2].text
+        content := n + len(mark) + len(m[0][3].text)
+        if len(m[0][3].text) > 4 || len(m[0][3].text) == 0 { content = n + len(mark) + 1 }
+        // A task's text may be lined up with what follows its box.
+        task := text.re_match("^\\[[ xX]\\] ", line[content:]) ? content + 4 : content
+        stack = append(stack, {indent: n, content: content, task: task})
+      } else {
+        if blank {
+          for len(stack) > 0 && n <= stack[len(stack)-1].indent { stack = stack[:len(stack)-1] }
+        }
+        top = len(stack) > 0 ? stack[len(stack)-1] : undefined
+        if top && !text.has_prefix(rest, "#") && n > top.indent {
+          // Further in by four or more is code, but only after a blank line.
+          over := n > top.content && n != top.task && (n < top.content + 4 || !blank)
+          under := blank && n < top.content
+          if over || under { matches = append(matches, {begin: at, end: at + len(written)}) }
+        }
+      }
+      blank = false
+    }
+  }
+tests:
+  - name: fires
+    input: "1. one\n    too far in\n\n- a\n\n   too far in\n\n10. ten\n\n   not far enough\n\n- b\n        much too far in\n"
+    want: |
+      2:1:rumdl.ListContinuationIndent:Line this up with the text of the list item it belongs to.
+      6:1:rumdl.ListContinuationIndent:Line this up with the text of the list item it belongs to.
+      10:1:rumdl.ListContinuationIndent:Line this up with the text of the list item it belongs to.
+      13:1:rumdl.ListContinuationIndent:Line this up with the text of the list item it belongs to.
+
+  - name: clean
+    input: "1. one\n   more\n\n   and more\n\n       code\n\n   ```\n     code\n   ```\n\n- a\nlazy\n  - nested\n\n    more\n\nText.\n\n> - quoted\n>\n>    as it likes\n\n- [x] A task\n      lined up with its text.\n- [ ] Another\n  lined up with its box.\n"
+    want: ""

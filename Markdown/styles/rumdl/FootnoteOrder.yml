@@ -1,0 +1,76 @@
+extends: script
+message: "Define the footnotes in the order the page refers to them."
+link: https://rumdl.dev/md067/
+level: warning
+# The first definition that is out of its turn. A footnote nothing
+# refers to has no turn, and is FootnoteValidationUnused's.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "[^") {
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    definition := text.re_compile("^[ \t>]{0,3}\\[\\^([^\\]\\s]+)\\]:")
+    reference := text.re_compile("\\[\\^([^\\]\\s]+)\\]")
+    span := text.re_compile("`[^`]*`")
+    // The labels in the order they are first referred to, and the
+    // definitions in the order they are written.
+    order := []
+    referred := {}
+    defined := {}
+    definitions := []
+    // The fence that is open, and how far in it is written.
+    open := ""
+    indent := 0
+    pos := 0
+    for line in text.split(scope, "\n") {
+      at := pos
+      pos += len(line) + 1
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+        continue
+      }
+      if open != "" || !text.contains(line, "[^") { continue }
+      rest := line
+      d := definition.find(line)
+      if d {
+        name := d[0][1].text
+        if !defined[name] { definitions = append(definitions, {name: name, begin: at, end: at + len(line)}) }
+        defined[name] = true
+        rest = line[len(d[0][0].text):]
+      }
+      found := reference.find(span.replace(rest, ""), -1)
+      if !found { continue }
+      for m in found {
+        name := m[1].text
+        if !referred[name] { order = append(order, name) }
+        referred[name] = true
+      }
+    }
+    turn := 0
+    for d in definitions {
+      if !referred[d.name] { continue }
+      for turn < len(order) && !defined[order[turn]] { turn++ }
+      if turn < len(order) && order[turn] != d.name {
+        matches = append(matches, {begin: d.begin, end: d.end})
+        break
+      }
+      turn++
+    }
+  }
+tests:
+  - name: fires
+    input: "One[^a] and two[^b].\n\n[^b]: The second.\n[^a]: The first.\n"
+    want: |
+      3:1:rumdl.FootnoteOrder:Define the footnotes in the order the page refers to them.
+
+  - name: clean
+    input: "One[^a], two[^b] and one again[^a], but not `[^c]`.\n\n[^a]: The first.\n[^unused]: Nothing refers to this.\n[^b]: The second.\n"
+    want: ""

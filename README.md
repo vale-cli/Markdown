@@ -38,7 +38,10 @@ can be set to check in more than one way, it is several rules here:
 - A rule about the blank lines around something is `...Above` and
   `...Below`. `MD013` is one rule each for text, code, headings, and tables.
 - `ProperNames` is off: it has no names until you give it some.
-- `CommandsShowOutput`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TableColumnStyleAligned`, `TableColumnStyleCompact`, `TableColumnStyleTight`
+- `MD054` reports nothing until a way of writing a link is ruled out, so
+  each of its options is a rule that is off: `LinkImageStyleNoInline` is
+  `inline: false`.
+- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TableColumnStyleAligned`, `TableColumnStyleCompact`, `TableColumnStyleTight`, `TablePipeStyle`
   are `script` rules; the rest are `existence`, `metric`, `consistency`,
   `occurrence`, `conditional`, and `substitution`.
 
@@ -78,7 +81,7 @@ can be set to check in more than one way, it is several rules here:
 | `MD038` | `no-space-in-code` | `NoSpaceInCode` |
 | `MD039` | `no-space-in-links` | `NoSpaceInLinks` |
 | `MD040` | `fenced-code-language` | `FencedCodeLanguage` |
-| `MD041` | `first-line-heading` | `FirstLineHeading` |
+| `MD041` | `first-line-heading` | `FirstLineHeading`, `FirstLineHeadingHtml` |
 | `MD042` | `no-empty-links` | `NoEmptyLinks` |
 | `MD044` | `proper-names` | `ProperNames` (off) |
 | `MD045` | `no-alt-text` | `NoAltText` |
@@ -89,15 +92,16 @@ can be set to check in more than one way, it is several rules here:
 | `MD050` | `strong-style` | `StrongStyle`, `StrongStyleAsterisk` (off), `StrongStyleUnderscore` (off) |
 | `MD051` | `link-fragments` | `LinkFragments` |
 | `MD052` | `reference-links-images` | `ReferenceLinksImages` |
-| `MD053` | `link-image-reference-definitions` | `LinkImageReferenceDefinitions` |
+| `MD053` | `link-image-reference-definitions` | `LinkImageReferenceDefinitions`, `LinkImageReferenceDefinitionsDuplicate` |
+| `MD054` | `link-image-style` | `LinkImageStyleNoAutolink` (off), `LinkImageStyleNoCollapsed` (off), `LinkImageStyleNoFull` (off), `LinkImageStyleNoInline` (off), `LinkImageStyleNoShortcut` (off), `LinkImageStyleNoUrlInline` (off) |
 | `MD055` | `table-pipe-style` | `TablePipeStyle` |
 | `MD056` | `table-column-count` | `TableColumnCount` |
 | `MD058` | `blanks-around-tables` | `BlanksAroundTablesAbove`, `BlanksAroundTablesBelow` |
 | `MD059` | `descriptive-link-text` | `DescriptiveLinkText` |
 | `MD060` | `table-column-style` | `TableColumnStyle`, `TableColumnStyleAligned` (off), `TableColumnStyleCompact` (off), `TableColumnStyleTight` (off) |
 
-`MD043` (`required-headings`) and `MD054` (`link-image-style`) have no rules
-here. Neither reports anything until it is configured.
+`MD043` (`required-headings`) has no rule here. It reports nothing until
+it is given the headings to require.
 
 ### rumdl
 
@@ -111,11 +115,14 @@ holds the ones here so far, named the same way, so it is used beside the
 | `MD064` | `no-multiple-consecutive-spaces` | `NoMultipleConsecutiveSpaces` |
 | `MD065` | `blanks-around-horizontal-rules` | `BlanksAroundHorizontalRules` |
 | `MD066` | `footnote-validation` | `FootnoteValidation`, `FootnoteValidationUnused` |
+| `MD067` | `footnote-definition-order` | `FootnoteOrder` |
 | `MD068` | `empty-footnote-definition` | `EmptyFootnoteDefinition` |
 | `MD069` | `no-duplicate-list-markers` | `NoDuplicateListMarkers` |
 | `MD070` | `nested-code-fence` | `NestedCodeFence` (off) |
 | `MD071` | `blank-line-after-frontmatter` | `BlankLineAfterFrontmatter` |
 | `MD075` | `orphaned-table-rows` | `OrphanedTableRows` |
+| `MD076` | `list-item-spacing` | `ListItemSpacing` |
+| `MD077` | `list-continuation-indent` | `ListContinuationIndent` |
 | `MD082` | `no-empty-sections` | `NoEmptySections` (off) |
 | `MD085` | `paragraph-continuation-indent` | `ParagraphContinuationIndent` (off) |
 | `MD086` | `no-unclosed-comments` | `NoUnclosedComments` |
@@ -124,8 +131,11 @@ holds the ones here so far, named the same way, so it is used beside the
 | `MD092` | `merge-conflict` | `MergeConflict` |
 | `MD093` | `no-formatting-in-headings` | `NoFormattingInHeadings` (off) |
 
-The rest of `rumdl`'s own rules have none yet: `MD057`, `MD061`, `MD063`, `MD067`, `MD072`, `MD073`, `MD074`, `MD076`, `MD077`, `MD078`, `MD079`, `MD080`, `MD081`, `MD083`, `MD084`, `MD087`, `MD089`, `MD091`, `MD094`, `MD095`, `MD096`.
-`MD057` asks whether a file exists, which a rule can't.
+The rest of `rumdl`'s own rules have none yet: `MD057`, `MD061`, `MD063`, `MD072`, `MD073`, `MD074`, `MD078`, `MD079`, `MD080`, `MD081`, `MD083`, `MD084`, `MD087`, `MD089`, `MD091`, `MD094`, `MD095`, `MD096`.
+`MD057` asks whether a file exists, which a rule can't. None of the
+rest reported anything on the pages the styles were measured against
+(see Development); `MD063`, `MD080`, `MD083`, `MD089`, `MD091`, and `MD095`
+are off in `rumdl` until asked for.
 
 ## Options
 
@@ -157,6 +167,10 @@ markdownlint.UlStyleDash = YES
 # MD024, no-duplicate-heading: siblings_only
 markdownlint.NoDuplicateHeading = NO
 markdownlint.NoDuplicateHeadingSiblings = YES
+
+# MD054, link-image-style: inline: false, url_inline: false
+markdownlint.LinkImageStyleNoInline = YES
+markdownlint.LinkImageStyleNoUrlInline = YES
 ```
 
 A list is a rule of your own that extends the one here. For `MD044`,
@@ -196,6 +210,12 @@ comment about a rule you don't run as it is.
 - A page with `title` in its front matter has a title, as in
   `markdownlint`. This is decided by the package's configuration, so a
   different `front_matter_title` is a section of your own.
+- A heading with no text (`##` and nothing after it) is not a heading to
+  these rules, so nothing is reported about it or counted from it.
+- `LineLength` counts characters. `markdownlint` counts an emoji as two.
+- A table row is passed by `LineLengthTable` when it holds a link, as in
+  `markdownlint`. A `[label]` on its own is taken for one only when it is
+  all its cell holds.
 - The rules read Markdown as Vale does. Inside `<!-- vale off -->` nothing is
   reported, and a comment written inside a code block is code, where
   `markdownlint` still obeys it.
@@ -215,6 +235,19 @@ and options that `script/rules.mjs` names for each, and fails when the two
 report different lines. `script/compare-rumdl.mjs` does the same for the
 `rumdl` style, with the `rumdl` on your `PATH`. A new rule needs an entry in
 `script/rules.mjs`.
+
+The cases are small. `script/corpus.mjs` holds the styles against the
+tools on real pages: it lints every Markdown file under the paths it is
+given three ways, with each tool's defaults, and lists the lines a rule
+reports that its tool doesn't, and the other way round:
+
+```console
+$ node script/corpus.mjs ~/src/some-project/docs
+$ node script/corpus.mjs --rule MD013 --show 20 ~/src/some-project/docs
+```
+
+`script/ml.mjs` prints what `markdownlint` makes of a page on its standard
+input, for one rule: `printf '# A\n\n# B\n' | node script/ml.mjs MD025`.
 
 To move to a newer `markdownlint`, change its version in
 `script/package.json` and run the same steps.

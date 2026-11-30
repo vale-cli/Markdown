@@ -1,0 +1,72 @@
+extends: script
+message: "Write this link another way: not as a label on its own."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
+level: warning
+# `[label]`, where the page defines the label: without the definition it
+# is text in brackets.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "]:") {
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
+    bracketed := text.re_compile("\\[([^\\[\\]]+)\\]")
+    spaces := text.re_compile("\\s+")
+    label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
+    lines := text.split(scope, "\n")
+
+    // The labels the page defines, outside its code.
+    defined := {}
+    code := {}
+    // The fence that is open, and how far in it is written.
+    open := ""
+    indent := 0
+    for i, line in lines {
+      was := open
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+      }
+      if was != "" || open != "" {
+        code[string(i)] = true
+        continue
+      }
+      m := definition.find(line)
+      if m { defined[label(m[0][1].text)] = true }
+    }
+
+    pos := 0
+    for i, line in lines {
+      at := pos
+      pos += len(line) + 1
+      if code[string(i)] || definition.match(line) || !text.contains(line, "[") { continue }
+      found := bracketed.find(line, -1)
+      if !found { continue }
+      for m in found {
+        name := label(m[1].text)
+        if !defined[name] || text.has_prefix(name, "^") { continue }
+        // Not the label of a longer link, a link's text, or in a code span.
+        before := line[:m[0].begin]
+        after := line[m[0].end:]
+        if text.has_suffix(before, "]") || text.has_prefix(after, "[") || text.has_prefix(after, "(") { continue }
+        if text.count(before, "`") % 2 == 1 { continue }
+        matches = append(matches, {begin: at + m[0].begin, end: at + m[0].end})
+      }
+    }
+  }
+tests:
+  - name: fires
+    input: "See [site] for more.\n\n[site]: https://example.com\n"
+    want: |
+      1:5:markdownlint.LinkImageStyleNoShortcut:Write this link another way: not as a label on its own.
+
+  - name: clean
+    input: "See [the site][site], [site][], `[site]` and [nothing].\n\n[site]: https://example.com\n"
+    want: ""

@@ -1,0 +1,18 @@
+extends: existence
+message: "Write this address in angle brackets: its text is the address itself."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
+level: warning
+nonword: true
+# `[https://example.com](https://example.com)`, which says the address
+# twice.
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+tokens:
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<![!\\])\[([A-Za-z][A-Za-z0-9+.-]*:[^\]\s]+)\]\(\1\)'
+tests:
+  - name: fires
+    input: "See [https://example.com](https://example.com) for more.\n"
+    want: |
+      1:5:markdownlint.LinkImageStyleNoUrlInline:Write this address in angle brackets: its text is the address itself.
+  - name: clean
+    input: "See [the site](https://example.com) and <https://example.com>.\n"
+    want: ""
