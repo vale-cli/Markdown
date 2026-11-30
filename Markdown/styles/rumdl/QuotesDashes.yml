@@ -1,0 +1,20 @@
+extends: existence
+message: "Use an ASCII quote instead of '%s'."
+link: https://rumdl.dev/md088/
+level: warning
+nonword: true
+# Quotes, as rumdl has it by default. Add the dashes in a rule of your own.
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+tokens:
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)[“”‘’]'
+tests:
+  - name: fires
+    input: "A “quote” here.\n\nIt’s there.\n"
+    want: |
+      1:3:rumdl.QuotesDashes:Use an ASCII quote instead of '“'.
+      1:9:rumdl.QuotesDashes:Use an ASCII quote instead of '”'.
+      3:3:rumdl.QuotesDashes:Use an ASCII quote instead of '’'.
+
+  - name: clean
+    input: "A \"quote\" and an em—dash, and `“code”`.\n"
+    want: ""

@@ -1,0 +1,17 @@
+extends: existence
+message: "Write a horizontal rule as '***'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md035.md
+level: warning
+nonword: true
+scope: 'raw & doc(hr)'
+tokens:
+  - '^[ \t>]*(?!\*\*\*[ \t]*$)[^\s>].*$'
+tests:
+  - name: fires
+    input: "One.\n\n---\n"
+    want: |
+      3:1:markdownlint.HrStyleAsterisks:Write a horizontal rule as '***'.
+
+  - name: clean
+    input: "One.\n\n***\n"
+    want: ""

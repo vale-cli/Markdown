@@ -1,0 +1,20 @@
+extends: substitution
+message: "Use '%s' instead of '%s'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md044.md
+level: warning
+ignorecase: true
+# The names are a project's own: extend this rule in the project's style
+# and give it a `swap` of each name, written in lower case, to the way it
+# is written.
+scope: 'text & ~frontmatter'
+swap:
+  markdownlint: markdownlint
+tests:
+  - name: fires
+    input: "Run MarkdownLint first.\n"
+    want: |
+      1:5:markdownlint.ProperNames:Use 'markdownlint' instead of 'MarkdownLint'.
+
+  - name: clean
+    input: "Run markdownlint first.\n"
+    want: ""

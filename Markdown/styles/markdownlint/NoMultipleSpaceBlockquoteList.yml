@@ -1,0 +1,20 @@
+extends: existence
+message: "Put one space after '>'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md027.md
+level: warning
+nonword: true
+# Before a list item's marker. This is markdownlint's `list_items`: switch
+# it off to leave lists alone.
+scope: 'raw & doc(blockquote li:not(blockquote li li)::first-line) & ~doc(pre)'
+tokens:
+  - '\A[ \t]*>[ \t]{2,}\S'
+tests:
+  - name: fires
+    input: "> Text.\n>\n>  - item\n>  - next\n"
+    want: |
+      3:1:markdownlint.NoMultipleSpaceBlockquoteList:Put one space after '>'.
+      4:1:markdownlint.NoMultipleSpaceBlockquoteList:Put one space after '>'.
+
+  - name: clean
+    input: "> Text.\n>\n> - item\n>   wrapped\n>   - nested\n> - next\n"
+    want: ""

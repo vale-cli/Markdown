@@ -1,0 +1,16 @@
+extends: metric
+message: "Break this line of code: it runs past the limit."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
+level: warning
+scope: 'raw & doc(pre)'
+formula: wrap
+max: 80
+tests:
+  - name: fires
+    input: "```sh\necho echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo echo \n```\n"
+    want: |
+      2:1:markdownlint.LineLengthCode:Break this line of code: it runs past the limit.
+
+  - name: clean
+    input: "```sh\necho hi\n```\n"
+    want: ""

@@ -1,0 +1,18 @@
+extends: existence
+message: "Put one space after the '#' of a heading."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md019.md
+level: warning
+nonword: true
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+tokens:
+  # Not a heading closed with hashes: that is MD021.
+  - '^[ \t]*#+[ \t]{2,}\S(?![^\n]*[ \t]#+[ \t]*$)'
+tests:
+  - name: fires
+    input: "#  Title\n"
+    want: |
+      1:1:markdownlint.NoMultipleSpaceAtx:Put one space after the '#' of a heading.
+
+  - name: clean
+    input: "# Title\n"
+    want: ""

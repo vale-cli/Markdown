@@ -1,0 +1,18 @@
+extends: existence
+message: "Put a blank line after the front matter."
+link: https://rumdl.dev/md071/
+level: warning
+nonword: true
+scope: 'raw'
+tokens:
+  - '(?<=\A---\n(?:(?!---[ \t]*\n)[^\n]*\n)*)---[ \t]*(?=\n[^\n])'
+  - '(?<=\A\+\+\+\n(?:(?!\+\+\+[ \t]*\n)[^\n]*\n)*)\+\+\+[ \t]*(?=\n[^\n])'
+tests:
+  - name: fires
+    input: "---\ntitle: T\n---\n# Title\n"
+    want: |
+      3:1:rumdl.BlankLineAfterFrontmatter:Put a blank line after the front matter.
+
+  - name: clean
+    input: "---\ntitle: T\n---\n\n# Title\n"
+    want: ""

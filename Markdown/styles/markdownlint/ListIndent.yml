@@ -1,0 +1,17 @@
+extends: metric
+message: "Start a list at the margin."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md005.md
+level: warning
+# `list_indent` is how far the list's first item is indented.
+scope: 'raw & doc(li::first-line)'
+formula: indent != list_indent
+tests:
+  - name: fires
+    input: "- one\n - two\n\nText.\n\n1. one\n 2. two\n"
+    want: |
+      2:1:markdownlint.ListIndent:Start a list at the margin.
+      7:1:markdownlint.ListIndent:Start a list at the margin.
+
+  - name: clean
+    input: "Text.\n\n  - one\n  - two\n    - three\n    - four\n"
+    want: ""

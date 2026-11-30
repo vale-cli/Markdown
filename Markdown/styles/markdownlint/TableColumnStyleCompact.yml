@@ -1,0 +1,127 @@
+extends: script
+message: "Put one space either side of each pipe."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md060.md
+level: warning
+scope: 'raw & doc(table)'
+script: |
+  text := import("text")
+  matches := []
+  style := "compact"
+  space := func(c) { return c == ' ' || c == '\t' }
+  // A string is indexed by character and measured in bytes.
+  chars := func(s) { n := 0; for !is_undefined(s[n]) { n++ }; return n }
+
+  // The rows, each from its first character, and where each is in the block.
+  rows := []
+  pos := 0
+  for line in text.split(scope, "\n") {
+    lead := 0
+    for space(line[lead]) || line[lead] == '>' { lead++ }
+    rows = append(rows, {text: line, lead: lead, at: pos, size: chars(line)})
+    pos += len(line) + 1
+  }
+
+  // The pipes that divide a row's cells: every one but an escaped one.
+  dividers := func(row) {
+    out := []
+    for i := row.lead; i < row.size; i++ {
+      if row.text[i] == '\\' { i++ } else if row.text[i] == '|' { out = append(out, i) }
+    }
+    return out
+  }
+
+  // The column a character is shown in: a CJK character or an emoji is
+  // two columns wide, and a joiner none.
+  wide := func(c) {
+    n := int(c)
+    if n < 0x1100 { return 1 }
+    if n == 0x200B || n == 0x200D || (n >= 0x0300 && n <= 0x036F) { return 0 }
+    if n == 0xFE0F { return 1 }
+    if (n >= 0x1100 && n <= 0x115F) || (n >= 0x2E80 && n <= 0xA4CF) || (n >= 0xAC00 && n <= 0xD7A3) ||
+       (n >= 0xF900 && n <= 0xFAFF) || (n >= 0xFE30 && n <= 0xFE4F) || (n >= 0xFF00 && n <= 0xFF60) ||
+       (n >= 0xFFE0 && n <= 0xFFE6) || (n >= 0x1F300 && n <= 0x1FAFF) || n == 0x2705 || n == 0x274C ||
+       n == 0x274E || n == 0x2728 || n == 0x2B50 || n == 0x2B55 || (n >= 0x2753 && n <= 0x2755) || n == 0x2757 ||
+       (n >= 0x2795 && n <= 0x2797) || n == 0x26A1 || n == 0x26D4 || n == 0x231A || n == 0x231B { return 2 }
+    return 1
+  }
+  shown := func(row) {
+    out := []
+    col := 0
+    cut := dividers(row)
+    next := 0
+    for i := 0; i < row.size && next < len(cut); i++ {
+      if i == cut[next] { out = append(out, col); next++ }
+      col += wide(row.text[i])
+    }
+    return out
+  }
+
+  // Aligned: each pipe of a row under a pipe of the header.
+  aligned := []
+  header := shown(rows[0])
+  for n := 1; n < len(rows); n++ {
+    left := {}
+    count := len(header)
+    for c in header { left[string(c)] = true }
+    for c in shown(rows[n]) {
+      if count > 0 {
+        if left[string(c)] { left[string(c)] = false; count-- } else { aligned = append(aligned, n) }
+      }
+    }
+  }
+
+  // Compact: one space either side of a pipe. Tight: none.
+  compact := []
+  tight := []
+  if len(aligned) > 0 || style == "compact" || style == "tight" {
+    for n, row in rows {
+      line := text.trim_right(row.text, " \t")
+      end := chars(line)
+      for i in dividers(row) {
+        if i > row.lead {
+          j := i
+          for j > row.lead && space(line[j-1]) { j-- }
+          if j < i {
+            if i - j != 1 { compact = append(compact, n) }
+            tight = append(tight, n)
+          } else {
+            compact = append(compact, n)
+          }
+        }
+        if i + 1 < end {
+          j := i + 1
+          for j < end && space(line[j]) { j++ }
+          if j > i + 1 {
+            if j - i - 1 != 1 { compact = append(compact, n) }
+            tight = append(tight, n)
+          } else {
+            compact = append(compact, n)
+          }
+        }
+      }
+    }
+  }
+
+  found := aligned
+  if style == "compact" || (style == "any" && len(compact) < len(found)) { found = compact }
+  if style == "tight" || (style == "any" && len(tight) < len(found)) { found = tight }
+  if style == "aligned" { found = aligned }
+
+  seen := {}
+  for n in found {
+    if !seen[string(n)] {
+      seen[string(n)] = true
+      matches = append(matches, {begin: rows[n].at, end: rows[n].at + len(rows[n].text)})
+    }
+  }
+tests:
+  - name: fires
+    input: "|a|b|\n|---|---|\n|1|  2 |\n"
+    want: |
+      1:1:markdownlint.TableColumnStyleCompact:Put one space either side of each pipe.
+      2:1:markdownlint.TableColumnStyleCompact:Put one space either side of each pipe.
+      3:1:markdownlint.TableColumnStyleCompact:Put one space either side of each pipe.
+
+  - name: clean
+    input: "| a | b |\n| --- | --- |\n| 1 | 2 |\n"
+    want: ""

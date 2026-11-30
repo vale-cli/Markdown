@@ -1,0 +1,17 @@
+extends: metric
+message: "Don't skip a heading level: the front matter gives the title."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md001.md
+level: warning
+# On a page whose front matter gives its title, the first heading is a
+# second-level one. The package's configuration switches this on there.
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+formula: heading_prev == 0 && heading_level > 2
+tests:
+  - name: fires
+    input: "---\ntitle: T\n---\n\n### Deep\n\nText.\n"
+    want: |
+      5:1:markdownlint.HeadingIncrementFrontMatter:Don't skip a heading level: the front matter gives the title.
+
+  - name: clean
+    input: "---\ntitle: T\n---\n\n## Next\n\nText.\n"
+    want: ""

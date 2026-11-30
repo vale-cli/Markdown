@@ -1,0 +1,17 @@
+extends: existence
+message: "The front matter gives the title: don't add a top-level heading."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md025.md
+level: warning
+nonword: true
+scope: 'raw & doc(h1)'
+tokens:
+  - '\A.'
+tests:
+  - name: fires
+    input: "---\ntitle: T\n---\n\n# Title\n"
+    want: |
+      5:1:markdownlint.SingleTitleFrontMatter:The front matter gives the title: don't add a top-level heading.
+
+  - name: clean
+    input: "---\ntitle: T\n---\n\n## Section\n"
+    want: ""

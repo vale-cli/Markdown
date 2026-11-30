@@ -1,0 +1,17 @@
+extends: metric
+message: "Two headings side by side have the same text."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md024.md
+level: warning
+# `heading_seen_beside` is how many headings above this one say the same
+# and stand beside it, under the same heading.
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+formula: heading_seen_beside > 0
+tests:
+  - name: fires
+    input: "# Title\n\n## Setup\n\nText.\n\n## Setup\n"
+    want: |
+      7:1:markdownlint.NoDuplicateHeadingSiblings:Two headings side by side have the same text.
+
+  - name: clean
+    input: "# Title\n\n## A\n\n### Setup\n\n## B\n\n### Setup\n"
+    want: ""

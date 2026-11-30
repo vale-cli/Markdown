@@ -1,0 +1,17 @@
+extends: metric
+message: "Put a blank line after a code block."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md031.md
+level: warning
+scope: 'raw & doc(pre.fenced)'
+# A fence left open runs to the end of what holds it, and is left alone.
+formula: blank_after < 1 && last == 0 && fence_closed == 1
+tests:
+  - name: fires
+    input: "```sh\nls\n```\nText.\n\n- item\n\n  ```sh\n  ls\n  ```\n- next\n"
+    want: |
+      3:1:markdownlint.BlanksAroundFencesBelow:Put a blank line after a code block.
+      10:1:markdownlint.BlanksAroundFencesBelow:Put a blank line after a code block.
+
+  - name: clean
+    input: "```sh\nls\n```\n\nText.\n\n1. Step:\n\n   ```ini\n   a=b\n\n   Text the open fence swallows.\n\n1. Next.\n"
+    want: ""

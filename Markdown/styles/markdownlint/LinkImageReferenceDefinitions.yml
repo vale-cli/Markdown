@@ -1,0 +1,19 @@
+extends: conditional
+message: "Nothing links to the definition '%s'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md053.md
+level: warning
+scope: meta.class.definition
+first: '^.+$'
+second: '^(.+)$'
+in: meta.class.reference
+exceptions:
+  - '//'
+tests:
+  - name: fires
+    input: "Text.\n\n[unused]: https://example.com\n"
+    want: |
+      3:2:markdownlint.LinkImageReferenceDefinitions:Nothing links to the definition 'unused'.
+
+  - name: clean
+    input: "A [used] link.\n\n[used]: https://example.com\n"
+    want: ""

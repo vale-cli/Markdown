@@ -1,0 +1,17 @@
+extends: existence
+message: "Fence this block with more backticks than the fence inside it."
+link: https://rumdl.dev/md070/
+level: warning
+nonword: true
+scope: 'raw & doc(pre)'
+tokens:
+  - '(?s)\A[ \t>]*(`{3,}|~{3,})(?![`~])[^\n]*(?=\n(?:[^\n]*\n)*?[ \t>]*\1(?![`~])[^\s`~])'
+tests:
+  - name: fires
+    input: "```md\n```sh\nls\n```\n```\n"
+    want: |
+      1:1:rumdl.NestedCodeFence:Fence this block with more backticks than the fence inside it.
+
+  - name: clean
+    input: "````md\n```sh\nls\n```\n````\n"
+    want: ""

@@ -1,0 +1,17 @@
+extends: existence
+message: "Close this comment with '-->'."
+link: https://rumdl.dev/md086/
+level: warning
+nonword: true
+scope: 'raw'
+tokens:
+  - '<!--(?![\s\S]*?-->)'
+tests:
+  - name: fires
+    input: "Text.\n\n<!-- never closed\n\nMore.\n"
+    want: |
+      3:1:rumdl.NoUnclosedComments:Close this comment with '-->'.
+
+  - name: clean
+    input: "Text.\n\n<!-- closed -->\n\nMore.\n"
+    want: ""

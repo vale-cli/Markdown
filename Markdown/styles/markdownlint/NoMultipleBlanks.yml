@@ -1,0 +1,18 @@
+extends: existence
+message: "Leave one blank line, not several."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md012.md
+level: warning
+nonword: true
+scope: 'raw & ~doc(pre)'
+tokens:
+  - '(?<=\n)[ \t]*\n'
+tests:
+  - name: fires
+    input: "One.\n\n\nTwo.\n\n    \nThree.\n"
+    want: |
+      3:1:markdownlint.NoMultipleBlanks:Leave one blank line, not several.
+      6:1:markdownlint.NoMultipleBlanks:Leave one blank line, not several.
+
+  - name: clean
+    input: "One.\n\nTwo.\n"
+    want: ""

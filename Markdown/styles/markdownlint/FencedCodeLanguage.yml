@@ -1,0 +1,16 @@
+extends: occurrence
+message: "Say what language the code block is in."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md040.md
+level: warning
+scope: meta.class.language
+token: '\S'
+min: 1
+tests:
+  - name: fires
+    input: "```\nls\n```\n"
+    want: |
+      1:1:markdownlint.FencedCodeLanguage:Say what language the code block is in.
+
+  - name: clean
+    input: "```sh\nls\n```\n"
+    want: ""

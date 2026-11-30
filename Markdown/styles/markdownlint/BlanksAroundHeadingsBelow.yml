@@ -1,0 +1,18 @@
+extends: metric
+message: "Put a blank line after a heading."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md022.md
+level: warning
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+formula: blank_after
+min: 1
+condition: last == 0
+tests:
+  - name: fires
+    input: "# Title\nText.\n\n## Next\nMore.\n"
+    want: |
+      1:1:markdownlint.BlanksAroundHeadingsBelow:Put a blank line after a heading.
+      4:1:markdownlint.BlanksAroundHeadingsBelow:Put a blank line after a heading.
+
+  - name: clean
+    input: "# Title\n\nText.\n"
+    want: ""

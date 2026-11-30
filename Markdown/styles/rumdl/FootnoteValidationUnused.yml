@@ -1,0 +1,17 @@
+extends: conditional
+message: "Nothing refers to the footnote '%s'."
+link: https://rumdl.dev/md066/
+level: warning
+scope: meta.class.footnote
+first: '^.+$'
+second: '^(.+)$'
+in: meta.class.footnote-reference
+tests:
+  - name: fires
+    input: "Text here.\n\n[^a]: The note.\n"
+    want: |
+      3:3:rumdl.FootnoteValidationUnused:Nothing refers to the footnote 'a'.
+
+  - name: clean
+    input: "Text[^a] here.\n\n[^a]: The note.\n"
+    want: ""

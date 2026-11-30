@@ -1,0 +1,22 @@
+extends: existence
+message: "Don't end the file with a blank line."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md012.md
+level: warning
+nonword: true
+scope: 'raw'
+tokens:
+  # Not on a page that is only front matter.
+  - '(?<=\n)\n\z(?<!\A(?:---|\+\+\+)[ \t]*\n(?:(?!(?:---|\+\+\+)[ \t]*\n)[^\n]*\n)*(?:---|\+\+\+)[ \t]*\n+)'
+tests:
+  - name: fires
+    input: "Text.\n\n"
+    want: |
+      2:1:markdownlint.NoMultipleBlanksAtEnd:Don't end the file with a blank line.
+
+  - name: clean
+    input: "Text.\n"
+    want: ""
+
+  - name: front-matter
+    input: "---\ntitle: T\n---\n\n\n"
+    want: ""

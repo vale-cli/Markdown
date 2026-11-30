@@ -1,0 +1,18 @@
+extends: existence
+message: "Write one list marker, not two."
+link: https://rumdl.dev/md069/
+level: warning
+nonword: true
+scope: 'raw & doc(ul) & ~doc(pre)'
+tokens:
+  - '^[ \t>]*([-*+])[ \t]+\1[ \t]+(?=\S)'
+tests:
+  - name: fires
+    input: "- - dup\n- fine\n\nText.\n\n* * again\n"
+    want: |
+      1:1:rumdl.NoDuplicateListMarkers:Write one list marker, not two.
+      6:1:rumdl.NoDuplicateListMarkers:Write one list marker, not two.
+
+  - name: clean
+    input: "- one\n  - nested\n- two\n"
+    want: ""

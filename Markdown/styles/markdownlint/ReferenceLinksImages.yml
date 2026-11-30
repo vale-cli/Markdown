@@ -1,0 +1,64 @@
+extends: script
+message: "No definition on this page has the label this link uses."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md052.md
+level: warning
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "][") {
+    fence := text.re_compile("^[ \t>]*(`{3,}|~{3,})")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
+    // `[text][label]`, and `[label][]`.
+    full := text.re_compile("\\]\\[([^\\]]+)\\]")
+    collapsed := text.re_compile("\\[([^\\[\\]]+)\\]\\[\\]")
+    spaces := text.re_compile("\\s+")
+    inside := text.re_compile("\\]\\([^)\\s]*$")
+    label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
+    lines := text.split(scope, "\n")
+
+    // The labels the page defines, outside its code.
+    defined := {}
+    fenced := false
+    for line in lines {
+      if fence.match(line) { fenced = !fenced; continue }
+      if !fenced {
+        m := definition.find(line)
+        if m { defined[label(m[0][1].text)] = true }
+      }
+    }
+
+    fenced = false
+    pos := 0
+    for line in lines {
+      at := pos
+      pos += len(line) + 1
+      if fence.match(line) { fenced = !fenced; continue }
+      if fenced || !text.contains(line, "][") { continue }
+      missing := false
+      for re in [full, collapsed] {
+        found := re.find(line, -1)
+        if !found { continue }
+        for m in found {
+          name := m[1].text
+          // Not a footnote, a task's `[x]`, or inside a code span.
+          if name == "" || text.has_prefix(name, "^") || label(name) == "x" { continue }
+          if text.count(line[:m[0].begin], "`") % 2 == 1 { continue }
+          // Nor inside a link's destination, where a URL may hold brackets.
+          if inside.match(line[:m[0].begin]) { continue }
+          if !defined[label(name)] { missing = true }
+        }
+      }
+      if missing { matches = append(matches, {begin: at, end: at + len(line)}) }
+    }
+  }
+tests:
+  - name: fires
+    input: "A [link][missing] here.\n\nAn ![image][Gone] there, and a [collapsed][] one.\n\n[other]: https://example.com\n"
+    want: |
+      1:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+      3:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+
+  - name: clean
+    input: "A [link][Used] and a [used][] one, and `[code][nope]`.\n\n```\n[in][code]\n```\n\n[used]: https://example.com\n"
+    want: ""

@@ -1,0 +1,17 @@
+extends: metric
+message: "Another heading on the page has the same text."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md024.md
+level: warning
+# `heading_seen` is how many headings above this one say the same.
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+formula: heading_seen > 0
+tests:
+  - name: fires
+    input: "# Title\n\n## Setup\n\nText.\n\n## Setup\n\nAgain\n-----\n\nAgain\n-----\n"
+    want: |
+      7:1:markdownlint.NoDuplicateHeading:Another heading on the page has the same text.
+      12:1:markdownlint.NoDuplicateHeading:Another heading on the page has the same text.
+
+  - name: clean
+    input: "# Title\n\n## Setup\n\nText.\n\n## Usage\n\n```md\n## Setup\n```\n"
+    want: ""

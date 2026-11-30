@@ -1,0 +1,25 @@
+extends: existence
+message: "Put '%s' in angle brackets, or make it a link."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md034.md
+level: warning
+nonword: true
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+# What GitHub makes a link of on its own: a URL, `www.` and an address,
+# where each is text. Not in a code span, a link's text or target, a
+# definition, or an HTML tag and what it holds.
+tokens:
+  - '(?=https?://\w)(?<![A-Za-z<])(?<!<!--(?:(?!-->)[^\n])*)(?<!\]\(\s*[^)\s]*)(?<!\]:[ \t]*)(?<!\[[^\]\n]*)(?<!<[A-Za-z/][^<>\n]*)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)https?://[^\s<>]+'
+  # A URL in what would be a link, had its destination no space in it.
+  - '(?<=\]\([ \t]*)https?://[^\s<>)]+(?=[ \t]+[^"''(\s])(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)'
+  - '(?=www\.\w)(?<=^|[\s*_~(])(?<!\]\(\s*[^)\s]*)(?<!\]:[ \t]*)(?<!\[[^\]\n]*)(?<!<[A-Za-z/][^<>\n]*)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)www\.[^\s<>]+'
+  - '(?=@[A-Za-z0-9-]+\.[A-Za-z0-9])(?<=(?<![A-Za-z0-9._+/<:-])[A-Za-z0-9._+-]+)(?<!\]\(\s*[^)\s]*)(?<!\]:[ \t]*)(?<!\[[^\]\n]*)(?<!<[A-Za-z/][^<>\n]*)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
+tests:
+  - name: fires
+    input: "See https://example.com for more.\n\nA [broken link](https://example.com/{{% param \"x\" %}}/page) here.\n"
+    want: |
+      1:5:markdownlint.NoBareUrls:Put 'https://example.com' in angle brackets, or make it a link.
+      3:17:markdownlint.NoBareUrls:Put 'https://example.com/{{%' in angle brackets, or make it a link.
+
+  - name: clean
+    input: "See <https://example.com> for more, and [a link](\n  https://example.com/a) and [b]( https://example.com/b).\n\n> <!-- SEE https://example.com/issues/1 -->\n"
+    want: ""

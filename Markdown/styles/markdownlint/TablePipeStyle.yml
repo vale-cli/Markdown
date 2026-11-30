@@ -1,0 +1,23 @@
+extends: existence
+message: "Open every row of a table with a pipe, or none."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md055.md
+level: warning
+nonword: true
+# A table's first row says whether its rows open with a pipe. A later row
+# that has none where the first has one is reported; where the first has
+# none and a later one does, the table is reported at its first row, since
+# looking back from every row of a long table costs too much. A line with
+# no pipe at all is not a row.
+scope: 'raw & doc(table)'
+tokens:
+  - '^[ \t>]*[^|\s>][^\n]*(?<=\A[ \t>]*\|[\s\S]*)'
+  - '\A[ \t>]*[^|\s>{][^\n]*\|[^\n]*(?=[\s\S]*\n[ \t>]*\|)'
+tests:
+  - name: fires
+    input: "| a | b |\n|---|---|\n1 | 2\n"
+    want: |
+      3:1:markdownlint.TablePipeStyle:Open every row of a table with a pipe, or none.
+
+  - name: clean
+    input: "| a | b |\n|---|---|\n| 1 | 2 |\n"
+    want: ""

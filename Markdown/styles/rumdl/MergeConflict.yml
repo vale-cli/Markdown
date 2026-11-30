@@ -1,0 +1,17 @@
+extends: existence
+message: "Resolve the merge conflict."
+link: https://rumdl.dev/md092/
+level: warning
+nonword: true
+scope: 'raw'
+tokens:
+  - '(?<=\A|\n)<{7}(?=[ \n]|\z)[^\n]*'
+tests:
+  - name: fires
+    input: "Text.\n\n<<<<<<< HEAD\na\n=======\nb\n>>>>>>> branch\n"
+    want: |
+      3:1:rumdl.MergeConflict:Resolve the merge conflict.
+
+  - name: clean
+    input: "Text.\n\nA line of <<<<<<< inside text.\n"
+    want: ""

@@ -1,0 +1,51 @@
+extends: script
+message: "Leave the '$' off commands shown without their output."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md014.md
+level: warning
+scope: 'raw & doc(pre)'
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "$") {
+    fence := text.re_compile("^[ \t>]*(`{3,}|~{3,})")
+    command := text.re_compile("^[ \t>]*\\$[ \t]+")
+    lines := text.split(scope, "\n")
+    first := 0
+    last := len(lines)
+    if fence.match(lines[0]) {
+      first = 1
+      if last > 1 && fence.match(lines[last-1]) { last-- }
+    }
+    // How far the block is indented, and quoted: a line of the block is
+    // what follows that.
+    lead := 0
+    for lines[0][lead] == ' ' || lines[0][lead] == '\t' || lines[0][lead] == '>' { lead++ }
+
+    // Every line of the block that holds anything is a command.
+    found := []
+    all := true
+    pos := 0
+    for i, line in lines {
+      at := pos
+      pos += len(line) + 1
+      if i < first || i >= last { continue }
+      n := 0
+      for n < lead && (line[n] == ' ' || line[n] == '\t' || line[n] == '>') { n++ }
+      if is_undefined(line[n]) { continue }
+      if command.match(line) { found = append(found, {begin: at, end: at + len(line)}) } else { all = false }
+    }
+    if all { matches = found }
+  }
+tests:
+  - name: fires
+    input: "```sh\n$ ls\n$ pwd\n```\n\n> ```console\n> $ docker run x\n> ```\n\n```bash\n$ one\n\n$ two\n```\n"
+    want: |
+      2:1:markdownlint.CommandsShowOutput:Leave the '$' off commands shown without their output.
+      3:1:markdownlint.CommandsShowOutput:Leave the '$' off commands shown without their output.
+      7:1:markdownlint.CommandsShowOutput:Leave the '$' off commands shown without their output.
+      11:1:markdownlint.CommandsShowOutput:Leave the '$' off commands shown without their output.
+      13:1:markdownlint.CommandsShowOutput:Leave the '$' off commands shown without their output.
+
+  - name: clean
+    input: "```sh\n$ ls\nfile.md\n```\n\n```sh\nls\n```\n\n1. Step:\n   ```console\n   $ one\n    \n   $ two\n   ```\n"
+    want: ""

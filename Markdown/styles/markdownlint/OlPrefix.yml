@@ -1,0 +1,20 @@
+extends: metric
+message: "Number an ordered list '1.' throughout, or count its items."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md029.md
+level: warning
+# A list is every item 1, or its items counted from 1 or from 0, as its
+# first two items have it. `item` is which item of its list this is,
+# `number` what it is written with, and `list_start` and `list_second`
+# what the list's first two items are written with.
+scope: 'raw & doc(ol > li::first-line) & ~doc(pre)'
+formula: "number >= 0 && number != ((list_second >= 0 && (list_second != 1 || list_start == 0)) ? (list_start == 0 ? item - 1 : item) : 1)"
+tests:
+  - name: fires
+    input: "1. one\n3. two\n\nText.\n\n1. one\n1. two\n2. three\n"
+    want: |
+      2:1:markdownlint.OlPrefix:Number an ordered list '1.' throughout, or count its items.
+      8:1:markdownlint.OlPrefix:Number an ordered list '1.' throughout, or count its items.
+
+  - name: clean
+    input: "1. one\n2. two\n\nText.\n\n1. one\n1. two\n\nText.\n\n0. one\n1. two\n2. three\n"
+    want: ""

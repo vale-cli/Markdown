@@ -1,0 +1,20 @@
+extends: metric
+message: "Start a list at the margin."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md007.md
+level: warning
+# Two spaces for each list a bulleted item is inside. `list_depth` is how
+# many, from 0. A list inside a numbered one is left alone.
+scope: 'raw & doc(ul > li::first-line) & ~doc(ol)'
+formula: indent != list_depth * 2
+tests:
+  - name: fires
+    input: "Text.\n\n  - one\n\nMore.\n\n- one\n    - two\n  - three\n      - four\n\n> Quoted:\n>   - indented\n"
+    want: |
+      3:1:markdownlint.UlIndent:Start a list at the margin.
+      8:1:markdownlint.UlIndent:Start a list at the margin.
+      10:1:markdownlint.UlIndent:Start a list at the margin.
+      13:1:markdownlint.UlIndent:Start a list at the margin.
+
+  - name: clean
+    input: "- one\n  - two\n    - three\n      - four\n\nText.\n\n1. one\n   - nested in a numbered list\n\n> - quoted\n>   - nested\n\nText.\n\n- item\n\n  > - quoted in an item\n  >   - nested\n"
+    want: ""

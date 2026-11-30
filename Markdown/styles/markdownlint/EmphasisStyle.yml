@@ -1,0 +1,22 @@
+extends: consistency
+message: "Write emphasis one way on a page: '*' or '_'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md049.md
+level: warning
+nonword: true
+# The way a page writes it first is the one it keeps.
+first: true
+# One way of writing emphasis on a page, whichever it uses first.
+scope: 'raw & doc(p:has(em), li:has(em), table:has(em), dd:has(em), dt:has(em), blockquote:has(em), h1:has(em), h2:has(em), h3:has(em), h4:has(em), h5:has(em), h6:has(em)) & ~doc(pre)'
+either:
+  '(?:(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\]\([^)\n]*)(?<!\]:[ \t]*\S*)(?<!<[^<>\s]*)(?<![\\*\w])\*(?=[^\s*])(?![^*\n]*\*\w)|(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=(?<![\\*\w])\*(?![\s*])[^*|`\n]*\n[^*|`]*[^\s*\\])\*(?![*\w]))': '(?:(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\]\([^)\n]*)(?<!\]:[ \t]*\S*)(?<!<[^<>\s]*)(?<![\\_\w])_(?=[^\s_])|(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=(?<![\\_\w])_(?![\s_])[^_|`\n]*\n[^_|`]*[^\s_\\])_(?![_\w]))'
+tests:
+  - name: fires
+    input: "Some *one* here.\n\nSome _two_ here.\n\nAnd *three* again.\n\nThen _an emphasis\nover two lines._ After.\n"
+    want: |
+      3:6:markdownlint.EmphasisStyle:Write emphasis one way on a page: '*' or '_'.
+      7:6:markdownlint.EmphasisStyle:Write emphasis one way on a page: '*' or '_'.
+      8:16:markdownlint.EmphasisStyle:Write emphasis one way on a page: '*' or '_'.
+
+  - name: clean
+    input: "Some *one* here.\n\nSome *two* here.\n\nThe *n*th and `a*b*c` too.\n"
+    want: ""

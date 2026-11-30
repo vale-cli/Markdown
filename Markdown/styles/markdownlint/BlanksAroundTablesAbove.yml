@@ -1,0 +1,15 @@
+extends: metric
+message: "Put a blank line before a table."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md058.md
+level: warning
+scope: 'raw & doc(table)'
+formula: blank_before < 1 && first == 0
+tests:
+  - name: fires
+    input: "Text.\n| a | b |\n|---|---|\n| 1 | 2 |\n"
+    want: |
+      2:1:markdownlint.BlanksAroundTablesAbove:Put a blank line before a table.
+
+  - name: clean
+    input: "Text.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"
+    want: ""

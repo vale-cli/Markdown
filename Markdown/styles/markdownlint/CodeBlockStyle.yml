@@ -1,0 +1,20 @@
+extends: consistency
+message: "Write code blocks one way on a page: fenced, or indented."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md046.md
+level: warning
+nonword: true
+# The way a page writes it first is the one it keeps.
+first: true
+# Code between fences or code indented, whichever the page uses first.
+scope: 'raw & doc(pre)'
+either:
+  '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*(?:`{3,}|~{3,})': '\A(?![ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*(?:`{3,}|~{3,}))[^\n]'
+tests:
+  - name: fires
+    input: "```sh\nls\n```\n\nText.\n\n    ls\n\nMore.\n\n```sh\npwd\n```\n"
+    want: |
+      7:1:markdownlint.CodeBlockStyle:Write code blocks one way on a page: fenced, or indented.
+
+  - name: clean
+    input: "```sh\nls\n```\n\nText.\n\n```sh\npwd\n```\n"
+    want: ""

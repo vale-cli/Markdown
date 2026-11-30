@@ -1,0 +1,19 @@
+extends: metric
+message: "Count the items of an ordered list: 1, 2, 3."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md029.md
+level: warning
+# Counted from 1, or from 0 in a list that opens with 0.
+scope: 'raw & doc(ol > li::first-line) & ~doc(pre)'
+formula: "number >= 0 && number != ((list_second >= 0 && list_start == 0) ? item - 1 : item)"
+tests:
+  - name: fires
+    input: "1. one\n1. two\n1. three\n\nText.\n\n3. one\n4. two\n"
+    want: |
+      2:1:markdownlint.OlPrefixOrdered:Count the items of an ordered list: 1, 2, 3.
+      3:1:markdownlint.OlPrefixOrdered:Count the items of an ordered list: 1, 2, 3.
+      7:1:markdownlint.OlPrefixOrdered:Count the items of an ordered list: 1, 2, 3.
+      8:1:markdownlint.OlPrefixOrdered:Count the items of an ordered list: 1, 2, 3.
+
+  - name: clean
+    input: "1. one\n2. two\n\nText.\n\n0. one\n1. two\n"
+    want: ""

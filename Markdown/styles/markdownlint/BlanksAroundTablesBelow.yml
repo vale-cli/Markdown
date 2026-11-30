@@ -1,0 +1,15 @@
+extends: metric
+message: "Put a blank line after a table."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md058.md
+level: warning
+scope: 'raw & doc(table)'
+formula: blank_after < 1 && last == 0
+tests:
+  - name: fires
+    input: "| a | b |\n|---|---|\n| 1 | 2 |\n# Next\n"
+    want: |
+      3:1:markdownlint.BlanksAroundTablesBelow:Put a blank line after a table.
+
+  - name: clean
+    input: "| a | b |\n|---|---|\n| 1 | 2 |\n\n# Next\n"
+    want: ""

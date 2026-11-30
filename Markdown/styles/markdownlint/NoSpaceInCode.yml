@@ -1,0 +1,65 @@
+extends: script
+message: "Take the space out from inside the code span."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md038.md
+level: warning
+# A code span with space just inside its marks: at one end, or more than
+# one at either. One space at each end is how a span holds a backtick.
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "` ") || text.contains(scope, " `") || text.contains(scope, "`\t") || text.contains(scope, "\t`") {
+    blank := func(c) { return c == " " || c == "\t" || c == "\n" }
+    n := len(scope)
+    i := 0
+    for i < n {
+      c := scope[i:i+1]
+      if c == "\\" { i += 2; continue }
+      if c != "`" { i++; continue }
+      // A span opens with a run of backticks and closes with the next
+      // run as long.
+      j := i
+      for j < n && scope[j:j+1] == "`" { j++ }
+      run := j - i
+      shut := -1
+      k := j
+      for k < n {
+        if scope[k:k+1] != "`" { k++; continue }
+        m := k
+        for m < n && scope[m:m+1] == "`" { m++ }
+        if m - k == run { shut = k; break }
+        k = m
+      }
+      if shut < 0 { i = j; continue }
+
+      from := j
+      to := shut
+      // One space at each end is padding, when the span holds more.
+      padded := to - from > 2 && scope[from:from+1] == " " && scope[to-1:to] == " " && text.trim_space(scope[from:to]) != ""
+      if padded { from++; to-- }
+      lead := from
+      for lead < to && blank(scope[lead:lead+1]) { lead++ }
+      tail := to
+      for tail > from && blank(scope[tail-1:tail]) { tail-- }
+      if lead < to {
+        before := lead - from
+        if scope[lead:lead+1] == "`" && !padded { before-- }
+        after := to - tail
+        if scope[tail-1:tail] == "`" && !padded { after-- }
+        if before > 0 { matches = append(matches, {begin: i, end: j}) }
+        if after > 0 { matches = append(matches, {begin: shut, end: shut + run}) }
+      }
+      i = shut + run
+    }
+  }
+tests:
+  - name: fires
+    input: "Run ` ls` now.\n\nA comma (`, `) and a long paragraph with a comma, before it,\nand `worker_threads ` here.\n"
+    want: |
+      1:5:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
+      3:13:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
+      4:21:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
+
+  - name: clean
+    input: "Run `ls` now, ` padded ` and `` ` `` too: `-`, `!`, `` ` ``, `=`, `<`.\n\nA span over two lines, `like\nthis one`, is fine.\n"
+    want: ""

@@ -1,0 +1,18 @@
+extends: metric
+message: "Put a blank line after a list."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md032.md
+level: warning
+# `list_end` is 1 for the block a list ends with: the outermost list, not
+# one nested in it.
+scope: 'raw & doc(ul, ol)'
+formula: blank_after < 1 && last == 0 && list_end == 1
+tests:
+  - name: fires
+    input: "- one\n- two\n# Next\n\n- a\n  - nested\n\n  ```sh\n  ls\n  ```\n# After\n"
+    want: |
+      2:1:markdownlint.BlanksAroundListsBelow:Put a blank line after a list.
+      10:1:markdownlint.BlanksAroundListsBelow:Put a blank line after a list.
+
+  - name: clean
+    input: "- one\n- two\n\n# Next\n"
+    want: ""

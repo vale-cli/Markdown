@@ -1,0 +1,16 @@
+extends: occurrence
+message: "Give the link somewhere to go."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md042.md
+level: warning
+scope: meta.class.url
+token: '[^#]'
+min: 1
+tests:
+  - name: fires
+    input: "An [empty]() link.\n"
+    want: |
+      1:12:markdownlint.NoEmptyLinks:Give the link somewhere to go.
+
+  - name: clean
+    input: "A [full](page.md) link.\n"
+    want: ""

@@ -1,0 +1,17 @@
+extends: existence
+message: "Use spaces, not a tab."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md010.md
+level: warning
+nonword: true
+scope: 'raw'
+tokens:
+  - '\t'
+tests:
+  - name: fires
+    input: "Text\twith a tab.\n"
+    want: |
+      1:5:markdownlint.NoHardTabs:Use spaces, not a tab.
+
+  - name: clean
+    input: "Text with a space.\n"
+    want: ""

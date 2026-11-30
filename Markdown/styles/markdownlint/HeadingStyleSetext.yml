@@ -1,0 +1,18 @@
+extends: existence
+message: "Write a heading by underlining it."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md003.md
+level: warning
+nonword: true
+# Only the first two levels can be underlined, so a deeper one is left.
+scope: 'raw & doc(h1, h2)'
+tokens:
+  - '\A[ \t]*#.*$'
+tests:
+  - name: fires
+    input: "# Title\n\nText.\n"
+    want: |
+      1:1:markdownlint.HeadingStyleSetext:Write a heading by underlining it.
+
+  - name: clean
+    input: "Title\n=====\n\nText.\n"
+    want: ""

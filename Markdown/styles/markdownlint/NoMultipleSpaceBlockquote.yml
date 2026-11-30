@@ -1,0 +1,21 @@
+extends: existence
+message: "Put one space after '>'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md027.md
+level: warning
+nonword: true
+# In a quotation's own blocks: HTML written inside one is left alone. A
+# list item's marker is NoMultipleSpaceBlockquoteList.
+scope: 'raw & doc(blockquote p, blockquote h1, blockquote h2, blockquote h3, blockquote h4, blockquote h5, blockquote h6, blockquote table) & ~doc(blockquote li, pre)'
+tokens:
+  - '^[ \t]*>[ \t]{2,}\S'
+tests:
+  - name: fires
+    input: ">  Quoted.\n\nText.\n\n> One.\n>   Two.\n\n1. Step:\n\n   >  In a list.\n"
+    want: |
+      1:1:markdownlint.NoMultipleSpaceBlockquote:Put one space after '>'.
+      6:1:markdownlint.NoMultipleSpaceBlockquote:Put one space after '>'.
+      10:1:markdownlint.NoMultipleSpaceBlockquote:Put one space after '>'.
+
+  - name: clean
+    input: "> Quoted.\n>\n> <dl>\n>   <dt>Term</dt>\n> </dl>\n>\n> - item\n>   wrapped\n"
+    want: ""

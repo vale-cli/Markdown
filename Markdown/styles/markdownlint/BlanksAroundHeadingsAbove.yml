@@ -1,0 +1,17 @@
+extends: metric
+message: "Put a blank line before a heading."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md022.md
+level: warning
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+formula: blank_before
+min: 1
+condition: first == 0
+tests:
+  - name: fires
+    input: "Text.\n# Title\n\nMore.\nSetext\n------\n"
+    want: |
+      2:1:markdownlint.BlanksAroundHeadingsAbove:Put a blank line before a heading.
+
+  - name: clean
+    input: "Text.\n\n# Title\n"
+    want: ""

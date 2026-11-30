@@ -1,0 +1,17 @@
+extends: existence
+message: "Give the footnote some text."
+link: https://rumdl.dev/md068/
+level: warning
+nonword: true
+scope: 'raw & ~doc(pre)'
+tokens:
+  - '^[ \t>]{0,3}\[\^[^\]\s]+\]:[ \t]*$'
+tests:
+  - name: fires
+    input: "Text[^a].\n\n[^a]:\n"
+    want: |
+      3:1:rumdl.EmptyFootnoteDefinition:Give the footnote some text.
+
+  - name: clean
+    input: "Text[^a].\n\n[^a]: The note.\n"
+    want: ""

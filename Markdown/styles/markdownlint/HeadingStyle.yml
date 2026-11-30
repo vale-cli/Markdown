@@ -1,0 +1,21 @@
+extends: consistency
+message: "Write headings one way on a page: with '#', or underlined."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md003.md
+level: warning
+nonword: true
+# The way a page writes it first is the one it keeps.
+first: true
+# One way of writing headings on a page, whichever it uses first.
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+either:
+  '^[ \t]*#': '^.*\n[ \t]*(?:=+|-+)[ \t]*$'
+  '^[ \t]*#+[ \t](?!.*[ \t]#+[ \t]*$)': '^[ \t]*#+[ \t].*[ \t]#+[ \t]*$'
+tests:
+  - name: fires
+    input: "# Title\n\nSetup\n-----\n\nText.\n\n## Again\n"
+    want: |
+      3:1:markdownlint.HeadingStyle:Write headings one way on a page: with '#', or underlined.
+
+  - name: clean
+    input: "# Title\n\n## Setup\n\nText.\n"
+    want: ""

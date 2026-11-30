@@ -1,0 +1,17 @@
+extends: existence
+message: "Don't end a heading with punctuation."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md026.md
+level: warning
+nonword: true
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+tokens:
+  - '[.,;:!。，；：！][ \t]*#*[ \t]*$'
+tests:
+  - name: fires
+    input: "# Title.\n"
+    want: |
+      1:8:markdownlint.NoTrailingPunctuation:Don't end a heading with punctuation.
+
+  - name: clean
+    input: "# Title\n"
+    want: ""

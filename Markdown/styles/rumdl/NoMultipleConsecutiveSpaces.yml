@@ -1,0 +1,19 @@
+extends: existence
+message: "Use one space, not several."
+link: https://rumdl.dev/md064/
+level: warning
+nonword: true
+# Between words, and not in a code span, a table, or after a marker.
+scope: 'raw & doc(p, li, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre, table)'
+tokens:
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=[^\s>#*+-]|[^\s][>#*+-]) {2,}(?=\S)'
+tests:
+  - name: fires
+    input: "# Title\n\nSome  text here.\n\n- item  two\n"
+    want: |
+      3:5:rumdl.NoMultipleConsecutiveSpaces:Use one space, not several.
+      5:7:rumdl.NoMultipleConsecutiveSpaces:Use one space, not several.
+
+  - name: clean
+    input: "# Title\n\nSome text here.\n\n| a  | b |\n|----|---|\n| 1  | 2 |\n\nCode `a  b` is left.\n"
+    want: ""

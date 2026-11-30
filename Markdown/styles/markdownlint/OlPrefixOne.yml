@@ -1,0 +1,15 @@
+extends: metric
+message: "Number every item of an ordered list '1.'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md029.md
+level: warning
+scope: 'raw & doc(ol > li::first-line) & ~doc(pre)'
+formula: number != 1 && number >= 0
+tests:
+  - name: fires
+    input: "1. one\n2. two\n"
+    want: |
+      2:1:markdownlint.OlPrefixOne:Number every item of an ordered list '1.'.
+
+  - name: clean
+    input: "1. one\n1. two\n"
+    want: ""

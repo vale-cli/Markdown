@@ -1,0 +1,21 @@
+extends: existence
+message: "Put a space between a heading's text and its hashes."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md020.md
+level: warning
+nonword: true
+# A heading closed with hashes and no space inside them, which Markdown
+# reads as a paragraph, or as part of the heading's text: `#Heading#`,
+# `# Heading#`.
+scope: 'raw & doc(p, h1, h2, h3, h4, h5, h6)'
+tokens:
+  - '^#+[^#\s\\](?:[^#\n]*[^#\s\\])?[ \t]*#+[ \t]*$'
+  - '^#+[ \t]+[^#\s](?:[^#\n]*[^#\s\\])?#+[ \t]*$'
+tests:
+  - name: fires
+    input: "# Title#\n"
+    want: |
+      1:1:markdownlint.NoMissingSpaceClosedAtx:Put a space between a heading's text and its hashes.
+
+  - name: clean
+    input: "# Title #\n"
+    want: ""

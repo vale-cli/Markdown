@@ -1,0 +1,19 @@
+extends: metric
+message: "Shorten this row: it runs past the limit."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
+level: warning
+scope: 'raw & doc(table)'
+formula: wrap
+max: 80
+# A row that holds a link is nobody's to break.
+exceptions:
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?:\]\(|\]\[|<https?:|https?://|www\.)'
+tests:
+  - name: fires
+    input: "| a | b |\n|---|---|\n| word word word word word word word word word word word word word word word word word word word word | 2 |\n"
+    want: |
+      3:1:markdownlint.LineLengthTable:Shorten this row: it runs past the limit.
+
+  - name: clean
+    input: "| a | b |\n|---|---|\n| [a link that runs long](https://example.com/a/very/long/address/that/nobody/can/break/however/hard) | 2 |\n"
+    want: ""

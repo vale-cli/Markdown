@@ -1,0 +1,16 @@
+extends: occurrence
+message: "Give the image alternative text."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md045.md
+level: warning
+scope: alt
+token: '\S'
+min: 1
+tests:
+  - name: fires
+    input: "![](shot.png)\n"
+    want: |
+      1:1:markdownlint.NoAltText:Give the image alternative text.
+
+  - name: clean
+    input: "![A screenshot](shot.png)\n"
+    want: ""

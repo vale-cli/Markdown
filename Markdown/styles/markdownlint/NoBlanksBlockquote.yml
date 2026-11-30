@@ -1,0 +1,17 @@
+extends: metric
+message: "Join the two quotations, or put something between them."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md028.md
+level: warning
+# Two quotations with only empty lines between them, which some readers
+# join and some don't. A comment between the two keeps them apart.
+scope: 'raw & doc(blockquote + blockquote::first-line)'
+formula: comment_before == 0
+tests:
+  - name: fires
+    input: "> one\n\n> two\n"
+    want: |
+      3:1:markdownlint.NoBlanksBlockquote:Join the two quotations, or put something between them.
+
+  - name: clean
+    input: "> one\n>\n> two\n"
+    want: ""

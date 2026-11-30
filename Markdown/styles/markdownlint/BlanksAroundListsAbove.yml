@@ -1,0 +1,17 @@
+extends: metric
+message: "Put a blank line before a list."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md032.md
+level: warning
+# `list_begin` is 1 for the block a list opens with, and `list_end` for the
+# one it ends with: the outermost list, not one nested in it.
+scope: 'raw & doc(ul, ol)'
+formula: blank_before < 1 && first == 0 && list_begin == 1
+tests:
+  - name: fires
+    input: "Text.\n- one\n- two\n"
+    want: |
+      2:1:markdownlint.BlanksAroundListsAbove:Put a blank line before a list.
+
+  - name: clean
+    input: "Text.\n\n- one\n  - nested\n- two\n"
+    want: ""

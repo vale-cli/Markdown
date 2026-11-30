@@ -1,0 +1,19 @@
+extends: existence
+message: "Take the space out from around the link's destination."
+link: https://rumdl.dev/md062/
+level: warning
+nonword: true
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+tokens:
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=\])\([ \t]+[^)\n]*\)'
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=\])\([^)\n]*?[ \t]+\)'
+tests:
+  - name: fires
+    input: "See [the guide]( guide.md ) and [ok](ok.md).\n\nAlso [this](late.md ).\n"
+    want: |
+      1:16:rumdl.LinkDestinationWhitespace:Take the space out from around the link's destination.
+      3:12:rumdl.LinkDestinationWhitespace:Take the space out from around the link's destination.
+
+  - name: clean
+    input: "See [the guide](guide.md \"A title\") and `[x]( y )`.\n"
+    want: ""

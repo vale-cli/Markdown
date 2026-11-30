@@ -1,0 +1,23 @@
+extends: consistency
+message: "Write a horizontal rule one way on a page."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md035.md
+level: warning
+nonword: true
+# The way a page writes it first is the one it keeps.
+first: true
+# One way of writing a rule on a page, whichever it uses first.
+scope: 'raw & doc(hr)'
+either:
+  '^[ \t>]*-{3,}[ \t]*$': '^[ \t>]*\*{3,}[ \t]*$'
+  '^[ \t>]*_{3,}[ \t]*$': '^[ \t>]*[-]{3,}[ \t]*$'
+  '^[ \t>]*[*]{3,}[ \t]*$': '^[ \t>]*[_]{3,}[ \t]*$'
+  '^[ \t>]*(?:-{3,}|[*]{3,}|_{3,})[ \t]*$': '^[ \t>]*[-*_](?:[ \t]+[-*_]){2,}[ \t]*$'
+tests:
+  - name: fires
+    input: "One.\n\n---\n\nTwo.\n\n***\n\nThree.\n\n---\n"
+    want: |
+      7:1:markdownlint.HrStyle:Write a horizontal rule one way on a page.
+
+  - name: clean
+    input: "One.\n\n---\n\nTwo.\n\n---\n"
+    want: ""

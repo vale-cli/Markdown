@@ -1,0 +1,17 @@
+extends: existence
+message: "Write emphasis with '*'."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md049.md
+level: warning
+nonword: true
+scope: 'raw & doc(p:has(em), li:has(em), table:has(em), dd:has(em), dt:has(em), blockquote:has(em), h1:has(em), h2:has(em), h3:has(em), h4:has(em), h5:has(em), h6:has(em)) & ~doc(pre)'
+tokens:
+  - '(?:(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\]\([^)\n]*)(?<!\]:[ \t]*\S*)(?<!<[^<>\s]*)(?<![\\_\w])_(?=[^\s_])|(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=(?<![\\_\w])_(?![\s_])[^_|`\n]*\n[^_|`]*[^\s_\\])_(?![_\w]))'
+tests:
+  - name: fires
+    input: "Some _emphasis_ here.\n"
+    want: |
+      1:6:markdownlint.EmphasisStyleAsterisk:Write emphasis with '*'.
+
+  - name: clean
+    input: "Some *emphasis* here.\n"
+    want: ""

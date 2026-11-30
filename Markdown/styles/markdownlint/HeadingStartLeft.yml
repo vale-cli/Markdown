@@ -1,0 +1,17 @@
+extends: existence
+message: "Start a heading at the margin."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md023.md
+level: warning
+nonword: true
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6) & ~doc(li)'
+tokens:
+  - '^[ \t]+#'
+tests:
+  - name: fires
+    input: "Text.\n\n  # Title\n"
+    want: |
+      3:1:markdownlint.HeadingStartLeft:Start a heading at the margin.
+
+  - name: clean
+    input: "Text.\n\n# Title\n"
+    want: ""

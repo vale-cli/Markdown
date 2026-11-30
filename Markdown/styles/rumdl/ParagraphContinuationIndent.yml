@@ -1,0 +1,17 @@
+extends: existence
+message: "Start this line of the paragraph at the margin."
+link: https://rumdl.dev/md085/
+level: warning
+nonword: true
+scope: 'raw & doc(p) & ~doc(li, blockquote, pre)'
+tokens:
+  - '(?<=\n)[ \t]+(?=\S)'
+tests:
+  - name: fires
+    input: "A paragraph\n  continued indented.\n"
+    want: |
+      2:1:rumdl.ParagraphContinuationIndent:Start this line of the paragraph at the margin.
+
+  - name: clean
+    input: "A paragraph\ncontinued at the margin.\n\n- item\n  continued\n"
+    want: ""

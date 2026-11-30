@@ -1,0 +1,17 @@
+extends: existence
+message: "Indent a nested list by two spaces."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md007.md
+level: warning
+nonword: true
+scope: 'raw & doc(body > ul > li > ul > li::first-line, section:not(li section) > ul > li > ul > li::first-line)'
+tokens:
+  - '\A[-*+](?: {2,}|\t+)(?=[-*+][ \t])'
+tests:
+  - name: fires
+    input: "-   - one\n"
+    want: |
+      1:1:markdownlint.UlIndentSameLine:Indent a nested list by two spaces.
+
+  - name: clean
+    input: "- - one\n"
+    want: ""

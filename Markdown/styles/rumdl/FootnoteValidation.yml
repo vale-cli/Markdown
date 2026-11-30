@@ -1,0 +1,17 @@
+extends: conditional
+message: "The footnote '%s' is never defined."
+link: https://rumdl.dev/md066/
+level: warning
+scope: meta.class.footnote-reference
+first: '^.+$'
+second: '^(.+)$'
+in: meta.class.footnote
+tests:
+  - name: fires
+    input: "Text[^a] here.\n"
+    want: |
+      1:7:rumdl.FootnoteValidation:The footnote 'a' is never defined.
+
+  - name: clean
+    input: "Text[^a] here.\n\n[^a]: The note.\n"
+    want: ""

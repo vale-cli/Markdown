@@ -1,0 +1,48 @@
+extends: script
+message: "Write this in Markdown instead of HTML."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md033.md
+level: warning
+# HTML written on lines of its own: each opening tag that is not inside a
+# comment or a code span.
+scope: 'raw & ~doc(body)'
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "<") {
+    tag := text.re_compile("<[A-Za-z][A-Za-z0-9-]*(?:\\s+[^\\s\"'<>/=]+(?:\\s*=\\s*(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"'<>=`]+))?)*\\s*/?>")
+    // Where the block's comments are.
+    comments := []
+    from := 0
+    for from < len(scope) {
+      i := text.index(scope[from:], "<!--")
+      if i < 0 { break }
+      i += from
+      j := text.index(scope[i:], "-->")
+      end := len(scope)
+      if j >= 0 { end = i + j + 3 }
+      comments = append(comments, [i, end])
+      from = end
+    }
+    found := tag.find(scope, -1)
+    if found {
+      for m in found {
+        at := m[0].begin
+        inside := at > 0 && scope[at-1:at] == "\\"
+        // Not in a code span: an odd number of backticks before it on its line.
+        start := text.last_index(scope[:at], "\n") + 1
+        if text.count(scope[start:at], "`") % 2 == 1 { inside = true }
+        for c in comments { if at >= c[0] && at < c[1] { inside = true } }
+        if !inside { matches = append(matches, {begin: at, end: m[0].end}) }
+      }
+    }
+  }
+tests:
+  - name: fires
+    input: "Text.\n\n<div>\nblock\n</div>\n\n<Listing number=\"1\" caption=\"Using `Box<T>` here\">\n"
+    want: |
+      3:1:markdownlint.NoInlineHtmlBlock:Write this in Markdown instead of HTML.
+      7:1:markdownlint.NoInlineHtmlBlock:Write this in Markdown instead of HTML.
+
+  - name: clean
+    input: "Text.\n\n<!-- A comment with <b> in it. -->\n\n<!-- YAML\nchanges:\n  - description: 2<sup>32</sup>\n-->\n\n[`listen({fd: <number>})`]: net.md#listen\n"
+    want: ""

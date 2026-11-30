@@ -1,0 +1,15 @@
+extends: metric
+message: "Put a blank line before a code block."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md031.md
+level: warning
+scope: 'raw & doc(pre.fenced)'
+formula: blank_before < 1 && first == 0
+tests:
+  - name: fires
+    input: "Text.\n```sh\nls\n```\n"
+    want: |
+      2:1:markdownlint.BlanksAroundFencesAbove:Put a blank line before a code block.
+
+  - name: clean
+    input: "Text.\n\n```sh\nls\n```\n"
+    want: ""

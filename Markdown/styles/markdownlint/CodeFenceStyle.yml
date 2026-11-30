@@ -1,0 +1,20 @@
+extends: consistency
+message: "Fence code one way on a page: with backticks, or tildes."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md048.md
+level: warning
+nonword: true
+# The way a page writes it first is the one it keeps.
+first: true
+# Backticks or tildes for a fence, whichever the page uses first.
+scope: 'raw & doc(pre)'
+either:
+  '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*`{3,}': '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*~{3,}'
+tests:
+  - name: fires
+    input: "```sh\nls\n```\n\n~~~sh\npwd\n~~~\n\n```sh\nid\n```\n"
+    want: |
+      5:1:markdownlint.CodeFenceStyle:Fence code one way on a page: with backticks, or tildes.
+
+  - name: clean
+    input: "```sh\nls\n```\n\n```sh\npwd\n```\n"
+    want: ""

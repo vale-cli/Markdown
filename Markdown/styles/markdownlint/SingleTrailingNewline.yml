@@ -1,0 +1,32 @@
+extends: existence
+message: "End the file with a newline."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md047.md
+level: warning
+nonword: true
+# markdownlint takes a last line that is only a comment for a blank one,
+# and a page that is only front matter for an empty one.
+scope: 'raw'
+tokens:
+  - '[^\n]\z(?<!(?:\A|\n)[ \t>]*(?:<!--(?:(?!-->)[^\n])*-->[ \t>]*)+)(?<!\A(?:---|\+\+\+)[ \t]*\n(?:(?!(?:---|\+\+\+)[ \t]*\n)[^\n]*\n)*(?:---|\+\+\+))'
+tests:
+  - name: fires
+    input: "Text."
+    want: |
+      1:5:markdownlint.SingleTrailingNewline:End the file with a newline.
+
+  - name: clean
+    input: "Text.\n"
+    want: ""
+
+  - name: comment
+    input: "Text.\n\n<!-- A comment, with no newline after it. -->"
+    want: ""
+
+  - name: front-matter
+    input: "---\ntitle: T\n---"
+    want: ""
+
+  - name: rule
+    input: "---\ntitle: T\n---\n\nText.\n\n---"
+    want: |
+      7:3:markdownlint.SingleTrailingNewline:End the file with a newline.

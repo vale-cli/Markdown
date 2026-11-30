@@ -1,0 +1,17 @@
+extends: existence
+message: "Put one space after a list marker."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md030.md
+level: warning
+nonword: true
+scope: 'raw & doc(ul, ol) & ~doc(pre)'
+tokens:
+  - '^[ \t>]*(?:[-*+]|\d+[.)])[ \t]{2,}\S'
+tests:
+  - name: fires
+    input: "-  one\n"
+    want: |
+      1:1:markdownlint.ListMarkerSpace:Put one space after a list marker.
+
+  - name: clean
+    input: "- one\n"
+    want: ""

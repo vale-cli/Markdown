@@ -1,0 +1,20 @@
+extends: existence
+message: "Make '%s' a heading."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md036.md
+level: warning
+nonword: true
+# A paragraph of one line that is all bold or all emphasis, and doesn't end
+# in punctuation.
+scope: 'raw & doc(p:has(> em:only-child:not(:has(*))), p:has(> strong:only-child:not(:has(*))))'
+tokens:
+  - '\A[ \t]*(?:(\*\*|__)(?![\s*_])[^\n\\&]*[^\s*_.,;:!?。，；：！？\\&]\1|([*_])(?![\s*_])[^\n\\&]*[^\s*_.,;:!?。，；：！？\\&]\2)\z'
+tests:
+  - name: fires
+    input: "**My section**\n\nText.\n\n_Another section_\n"
+    want: |
+      1:1:markdownlint.NoEmphasisAsHeading:Make '**My section**' a heading.
+      5:1:markdownlint.NoEmphasisAsHeading:Make '_Another section_' a heading.
+
+  - name: clean
+    input: "## My section\n\nText with **bold** in it.\n\n**Done.**\n\n**Use `code` here**\n\n**\\[escaped\\] text**\n\n**New** \n\n**a &lt;b&gt; c**\n"
+    want: ""

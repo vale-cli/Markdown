@@ -1,0 +1,9 @@
+{
+  "name": "markdown-style-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "markdownlint": "0.42.2",
+    "yaml": "2.8.1"
+  }
+}

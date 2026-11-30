@@ -1,0 +1,33 @@
+extends: metric
+message: "Break this line: it runs past the limit."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
+level: warning
+# A line is too long when it could have been broken before the limit and
+# wasn't: `wrap` is how far along a line its last word starts, so a URL
+# that runs past the limit is nobody's to break.
+# The second scope is what no block holds: a comment, or HTML.
+scope:
+  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table)'
+  - 'raw & ~doc(body)'
+formula: wrap
+max: 80
+# A line that is a link and nothing else is nobody's to break, and so is
+# a link's definition.
+exceptions:
+  - '^ {0,3}\[[^\]\n]+\]:'
+  # Links, with nothing between them.
+  - '^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?[*_~]*(?:(?:!?\[(?:`[^`\n]*`|[^\]\n`])*\](?:\((?:<[^>\n]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:[ \t]+(?:"[^"\n]*"|''[^''\n]*''))?\)|\[(?:`[^`\n]*`|[^\]\n`])*\])?|<[A-Za-z][^>\s]*>|https?://\S+|www\.\S+))+[*_~]*[ \t]*$'
+  # A link in a line that is all emphasis.
+  - '^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?([*_]{1,3})(?=\S).*(?:\]\(|\]\[|<https?:|https?://|www\.).*(?<=\S)\1[ \t]*$'
+tests:
+  - name: fires
+    input: "word word word word word word word word word word word word word word word word word word word word.\nA short line.\nword word word word word word word word word word word word word word word word word word word word.\nxxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx x \n\n[not a link, with a space in it](/reference/api/engine/version/v{{% param latest %}}.md)\n"
+    want: |
+      1:1:markdownlint.LineLength:Break this line: it runs past the limit.
+      3:1:markdownlint.LineLength:Break this line: it runs past the limit.
+      4:1:markdownlint.LineLength:Break this line: it runs past the limit.
+      6:1:markdownlint.LineLength:Break this line: it runs past the limit.
+
+  - name: clean
+    input: "A short line.\n\n[a link that runs long](https://example.com/a/very/long/address/that/nobody/can/break/however/hard/they/try)\n\n<!-- a comment that is short -->\n\nxxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx \n\n[a link with a title](https://example.com/a/very/long/address/that/nobody/can/break \"A title\")\n\n* [`net.createConnection(port[, host][, connectListener])`][`net.createConnection(port, host)`]\n\n[`net.createConnection(port, host)`]: https://example.com\n"
+    want: ""

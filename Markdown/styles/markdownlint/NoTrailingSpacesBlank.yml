@@ -1,0 +1,41 @@
+extends: script
+message: "Remove the spaces from this empty line."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md009.md
+level: warning
+# A line that holds nothing but spaces, or a quotation's `>` and spaces,
+# and a fence's own line: the lines no block's text is on. Two spaces are
+# left, as in NoTrailingSpaces.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, " \n") || text.contains(scope, "\t\n") {
+    fence := text.re_compile("^[ \t>]*(`{3,}|~{3,})")
+    fenced := false
+    pos := 0
+    for line in text.split(scope, "\n") {
+      at := pos
+      pos += len(line) + 1
+      opens := fence.match(line)
+      inside := fenced && !opens
+      if opens { fenced = !fenced }
+      trailing := len(line) - len(text.trim_right(line, " \t"))
+      if trailing == 0 || trailing == 2 || inside { continue }
+      // A fence's own line, or a line of nothing but a quotation's `>`.
+      if opens || text.trim(line, " \t>") == "" {
+        matches = append(matches, {begin: at, end: at + len(line)})
+      }
+    }
+  }
+tests:
+  - name: fires
+    input: "Text.\n \nMore.\n\n- a\n   \n  b\n\n> Quoted.\n> \n> More.\n\n```text \ncode\n```\n"
+    want: |
+      2:1:markdownlint.NoTrailingSpacesBlank:Remove the spaces from this empty line.
+      6:1:markdownlint.NoTrailingSpacesBlank:Remove the spaces from this empty line.
+      10:1:markdownlint.NoTrailingSpacesBlank:Remove the spaces from this empty line.
+      13:1:markdownlint.NoTrailingSpacesBlank:Remove the spaces from this empty line.
+
+  - name: clean
+    input: "Text.\n\nMore.\n\n```\ncode\n \nmore\n```\n\n> Quoted.\n>\n> More.\n"
+    want: ""

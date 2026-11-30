@@ -1,0 +1,17 @@
+extends: metric
+message: "Don't skip a heading level."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md001.md
+level: warning
+# `heading_level` is a heading's level, and `heading_prev` the level of the
+# heading before it on the page: 0 for the page's first.
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+formula: heading_prev > 0 && heading_level > heading_prev + 1
+tests:
+  - name: fires
+    input: "# Title\n\n### Deep\n\nText.\n\n> #### In a quotation\n"
+    want: |
+      3:1:markdownlint.HeadingIncrement:Don't skip a heading level.
+
+  - name: clean
+    input: "# Title\n\n## Next\n\n### Deeper\n\n## Back\n"
+    want: ""
