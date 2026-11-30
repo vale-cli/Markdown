@@ -1,16 +1,22 @@
-extends: occurrence
+extends: existence
 message: "Give the image alternative text."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md045.md
 level: warning
-scope: alt
-token: '\S'
-min: 1
+nonword: true
+# An image with nothing between its brackets, and an `<img>` with no
+# `alt`, unless it is hidden from a screen reader. Not in a code span.
+scope: 'raw & ~doc(pre)'
+tokens:
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\\)!\[\](?=\(|\[[^\]\n]+\])'
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\\)<[Ii][Mm][Gg](?=[\s/>])(?![^>]*\s[Aa][Ll][Tt][\s=>/])(?![^>]*\saria-hidden\s*=\s*["'']?true)'
 tests:
   - name: fires
-    input: "![](shot.png)\n"
+    input: "![](shot.png)\n\nA [![](badge.svg)](https://example.com) and ![][ref].\n\n<img src=\"shot.png\">\n\n[ref]: shot.png\n"
     want: |
       1:1:markdownlint.NoAltText:Give the image alternative text.
-
+      3:4:markdownlint.NoAltText:Give the image alternative text.
+      3:45:markdownlint.NoAltText:Give the image alternative text.
+      5:1:markdownlint.NoAltText:Give the image alternative text.
   - name: clean
-    input: "![A screenshot](shot.png)\n"
+    input: "![A screenshot](shot.png)\n\n<img src=\"shot.png\" alt=\"A screenshot\">\n\n<img src=\"dot.png\" aria-hidden=\"true\"> and `![](code.png)`.\n"
     want: ""

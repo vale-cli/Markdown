@@ -10,15 +10,29 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, " \n") || text.contains(scope, "\t\n") {
-    fence := text.re_compile("^[ \t>]*(`{3,}|~{3,})")
-    fenced := false
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    // The fence that is open, and how far in it is written: one closes it
+    // that is as long, of the same character, and no further in than code.
+    open := ""
+    indent := 0
     pos := 0
     for line in text.split(scope, "\n") {
       at := pos
       pos += len(line) + 1
-      opens := fence.match(line)
-      inside := fenced && !opens
-      if opens { fenced = !fenced }
+      was := open
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+      }
+      // A fence's own line opens or closes it.
+      opens := was != open
+      inside := was != "" && !opens
       trailing := len(line) - len(text.trim_right(line, " \t"))
       if trailing == 0 || trailing == 2 || inside { continue }
       // A fence's own line, or a line of nothing but a quotation's `>`.

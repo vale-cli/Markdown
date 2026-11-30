@@ -2,63 +2,102 @@ extends: script
 message: "No definition on this page has the label this link uses."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md052.md
 level: warning
+# A link is reported where it opens. Its text, or its label, may run on
+# to the next line.
 scope: raw
 script: |
   text := import("text")
   matches := []
   if text.contains(scope, "][") {
-    fence := text.re_compile("^[ \t>]*(`{3,}|~{3,})")
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
     definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
     // `[text][label]`, and `[label][]`.
-    full := text.re_compile("\\]\\[([^\\]]+)\\]")
-    collapsed := text.re_compile("\\[([^\\[\\]]+)\\]\\[\\]")
-    spaces := text.re_compile("\\s+")
+    full := text.re_compile("\\]\\[((?:[^\\]\\n]|\\n[ \t>]*[^\\]\\s>])+)\\]")
+    collapsed := text.re_compile("\\[((?:[^\\[\\]\\n]|\\n[ \t>]*[^\\[\\]\\s>])+)\\]\\[\\]")
+    spaces := text.re_compile("[\\s>]*\\n[\\s>]*|\\s+")
     inside := text.re_compile("\\]\\([^)\\s]*$")
     label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
-    lines := text.split(scope, "\n")
 
-    // The labels the page defines, outside its code.
+    // The labels the page defines, and where its code is.
     defined := {}
-    fenced := false
-    for line in lines {
-      if fence.match(line) { fenced = !fenced; continue }
-      if !fenced {
-        m := definition.find(line)
-        if m { defined[label(m[0][1].text)] = true }
-      }
-    }
-
-    fenced = false
+    code := []
+    // The fence that is open, and how far in it is written: one closes it
+    // that is as long, of the same character, and no further in than code.
+    open := ""
+    indent := 0
     pos := 0
-    for line in lines {
+    for line in text.split(scope, "\n") {
       at := pos
       pos += len(line) + 1
-      if fence.match(line) { fenced = !fenced; continue }
-      if fenced || !text.contains(line, "][") { continue }
-      missing := false
-      for re in [full, collapsed] {
-        found := re.find(line, -1)
-        if !found { continue }
-        for m in found {
-          name := m[1].text
-          // Not a footnote, a task's `[x]`, or inside a code span.
-          if name == "" || text.has_prefix(name, "^") || label(name) == "x" { continue }
-          if text.count(line[:m[0].begin], "`") % 2 == 1 { continue }
-          // Nor inside a link's destination, where a URL may hold brackets.
-          if inside.match(line[:m[0].begin]) { continue }
-          if !defined[label(name)] { missing = true }
+      was := open
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
         }
       }
-      if missing { matches = append(matches, {begin: at, end: at + len(line)}) }
+      if was != "" || open != "" {
+        code = append(code, [at, pos])
+        continue
+      }
+      m := definition.find(line)
+      if m { defined[label(m[0][1].text)] = true }
+    }
+
+    reported := {}
+    for n, re in [full, collapsed] {
+      found := re.find(scope, -1)
+      if !found { continue }
+      for m in found {
+        name := label(m[1].text)
+        at := m[0].begin
+        // Not a footnote, a task's `[x]`, or a label the page defines.
+        if name == "" || text.has_prefix(name, "^") || name == "x" || defined[name] { continue }
+        // Not in code, or in a link's destination, where a URL may hold
+        // brackets.
+        start := text.last_index(scope[:at], "\n") + 1
+        if text.count(scope[start:at], "`") % 2 == 1 || inside.match(scope[start:at]) { continue }
+        fenced := false
+        for c in code { if at >= c[0] && at < c[1] { fenced = true } }
+        if fenced { continue }
+        if n == 0 {
+          // Back to the bracket that opens the link's text.
+          depth := 0
+          k := at - 1
+          for k >= 0 && at - k < 1000 {
+            c := scope[k:k+1]
+            if c == "]" {
+              depth++
+            } else if c == "[" {
+              if depth == 0 { break }
+              depth--
+            } else if c == "\n" && k > 0 && scope[k-1:k] == "\n" {
+              k = -1
+            }
+            k--
+          }
+          if k >= 0 && scope[k:k+1] == "[" { start = text.last_index(scope[:k], "\n") + 1 }
+        }
+        if reported[string(start)] { continue }
+        reported[string(start)] = true
+        end := text.index(scope[start:], "\n")
+        if end < 0 { end = len(scope) - start }
+        matches = append(matches, {begin: start, end: start + end})
+      }
     }
   }
 tests:
   - name: fires
-    input: "A [link][missing] here.\n\nAn ![image][Gone] there, and a [collapsed][] one.\n\n[other]: https://example.com\n"
+    input: "A [link][missing] here.\n\nAn ![image][Gone] there, and a [collapsed][] one.\n\nA [link that\nwraps][missing] here.\n\n[other]: https://example.com\n"
     want: |
       1:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
       3:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+      5:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
 
   - name: clean
-    input: "A [link][Used] and a [used][] one, and `[code][nope]`.\n\n```\n[in][code]\n```\n\n[used]: https://example.com\n"
+    input: "A [link][Used] and a [used][] one, and `[code][nope]`.\n\n```\n[in][code]\n```\n\nA [label that wraps][two\nwords].\n\n[used]: https://example.com\n[two words]: https://example.org\n"
     want: ""

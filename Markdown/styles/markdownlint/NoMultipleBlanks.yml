@@ -5,7 +5,7 @@ level: warning
 nonword: true
 scope: 'raw & ~doc(pre)'
 tokens:
-  - '(?<=\n)[ \t]*\n'
+  - '(?<=\n)(?<!\S[ \t]*\n)[ \t]*\n'
 tests:
   - name: fires
     input: "One.\n\n\nTwo.\n\n    \nThree.\n"
@@ -14,5 +14,5 @@ tests:
       6:1:markdownlint.NoMultipleBlanks:Leave one blank line, not several.
 
   - name: clean
-    input: "One.\n\nTwo.\n"
+    input: "One.\n\nTwo.\n\n<a>\n</a>\n\t\n<br/>\n"
     want: ""

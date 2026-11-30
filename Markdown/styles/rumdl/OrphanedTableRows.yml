@@ -3,7 +3,7 @@ message: "This row isn't part of a table: it has no header above it."
 link: https://rumdl.dev/md075/
 level: warning
 nonword: true
-scope: 'raw & doc(p)'
+scope: 'raw & doc(p) & ~doc(table)'
 tokens:
   - '^(?<!^[ \t>]*\|[^\n]*\n)[ \t>]*\|[^\n]*(?=\n[ \t>]*\|)'
 tests:

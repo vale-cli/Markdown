@@ -4,10 +4,11 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md009.md
 level: warning
 nonword: true
 # Two spaces at the end of a line are a line break, and are left. So is
-# code, where a trailing space can mean something.
+# code, where a trailing space can mean something, and what a comment
+# holds.
 scope: 'raw & ~doc(pre)'
 tokens:
-  - '(?<![ \t\u00A0])(?!  $)[ \t\u00A0]+$'
+  - '(?<![ \t\u00A0])(?<!<!--(?:(?!-->)[\s\S])*)(?!  $)[ \t\u00A0]+$'
 tests:
   - name: fires
     input: "A trailing space. \n\nA line break  \nis fine.\n\nA no-break space. \n"
@@ -16,5 +17,5 @@ tests:
       6:18:markdownlint.NoTrailingSpaces:Remove the trailing space.
 
   - name: clean
-    input: "No trailing space.\n\nA line break  \nis fine.\n"
+    input: "No trailing space.\n\nA line break  \nis fine.\n\n<!-- \nA comment. \n-->\n"
     want: ""

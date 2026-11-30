@@ -1,0 +1,54 @@
+extends: script
+message: "This label is already defined on the page."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md053.md
+level: warning
+# A definition whose label an earlier one has, whatever its case. The
+# first is the one a link gets.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "]:") {
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
+    spaces := text.re_compile("\\s+")
+    seen := {}
+    // The fence that is open, and how far in it is written: one closes it
+    // that is as long, of the same character, and no further in than code.
+    open := ""
+    indent := 0
+    pos := 0
+    for line in text.split(scope, "\n") {
+      at := pos
+      pos += len(line) + 1
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+        continue
+      }
+      if open != "" { continue }
+      m := definition.find(line)
+      if !m { continue }
+      name := text.to_lower(spaces.replace(text.trim_space(m[0][1].text), " "))
+      if name == "//" || text.has_prefix(name, "^") { continue }
+      if seen[name] {
+        matches = append(matches, {begin: at, end: at + len(line)})
+      }
+      seen[name] = true
+    }
+  }
+tests:
+  - name: fires
+    input: "A [link].\n\n[link]: https://example.com\n[Link]: https://example.org\n"
+    want: |
+      4:1:markdownlint.LinkImageReferenceDefinitionsDuplicate:This label is already defined on the page.
+
+  - name: clean
+    input: "A [link] and [another].\n\n```\n[link]: in-code\n```\n\n[link]: https://example.com\n[another]: https://example.org\n"
+    want: ""

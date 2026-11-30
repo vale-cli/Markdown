@@ -1,23 +1,103 @@
-extends: existence
-message: "Open every row of a table with a pipe, or none."
+extends: script
+message: "Open and close every row of a table with a pipe, or none."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md055.md
 level: warning
-nonword: true
-# A table's first row says whether its rows open with a pipe. A later row
-# that has none where the first has one is reported; where the first has
-# none and a later one does, the table is reported at its first row, since
-# looking back from every row of a long table costs too much. A line with
-# no pipe at all is not a row.
-scope: 'raw & doc(table)'
-tokens:
-  - '^[ \t>]*[^|\s>][^\n]*(?<=\A[ \t>]*\|[\s\S]*)'
-  - '\A[ \t>]*[^|\s>{][^\n]*\|[^\n]*(?=[\s\S]*\n[ \t>]*\|)'
+# The first row of the page's first table says whether a row opens with a
+# pipe and whether it closes with one. Every row after it, in any table,
+# is held to both.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "|") {
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    delimiter := text.re_compile("^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$")
+    // What ends a table other than a blank line: another block.
+    other := text.re_compile("^(#{1,6}([ \t]|$)|>|`{3,}|~{3,}|<[A-Za-z/!])")
+    row := func(line) { return text.trim_right(text.trim_left(line, " \t>"), " \t") }
+    cells := func(line) {
+      line = row(text.replace(line, "\\|", "", -1))
+      return text.count(text.trim_prefix(text.trim_suffix(line, "|"), "|"), "|") + 1
+    }
+    lines := text.split(scope, "\n")
+    starts := []
+    pos := 0
+    for line in lines {
+      starts = append(starts, pos)
+      pos += len(line) + 1
+    }
+    decided := false
+    commented := false
+    leads := false
+    trails := false
+    // The fence that is open, and how far in it is written: one closes it
+    // that is as long, of the same character, and no further in than code.
+    open := ""
+    indent := 0
+    n := len(lines)
+    i := 0
+    for i < n {
+      line := lines[i]
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+        i++
+        continue
+      }
+      // Nor is a table read inside a comment.
+      if commented {
+        if text.contains(line, "-->") { commented = false }
+        i++
+        continue
+      }
+      c := text.last_index(line, "<!--")
+      if open == "" && c >= 0 && !text.contains(line[c:], "-->") {
+        commented = true
+        i++
+        continue
+      }
+      table := open == "" && i + 1 < n && text.contains(line, "|") && text.contains(lines[i+1], "|") && delimiter.match(lines[i+1]) && cells(line) == cells(lines[i+1])
+      if !table {
+        i++
+        continue
+      }
+      quoted := text.has_prefix(text.trim_left(line, " \t"), ">")
+      j := i
+      for j < n {
+        r := row(lines[j])
+        if r == "" { break }
+        if j > i + 1 && other.match(r) { break }
+        if j > i + 1 && quoted && !text.has_prefix(text.trim_left(lines[j], " \t"), ">") && !text.contains(r, "|") { break }
+        lead := text.has_prefix(r, "|")
+        trail := text.has_suffix(r, "|") && !text.has_suffix(r, "\\|") && len(r) > 1
+        if !decided {
+          decided = true
+          leads = lead
+          trails = trail
+        } else if lead != leads || trail != trails {
+          matches = append(matches, {begin: starts[j], end: starts[j] + len(lines[j])})
+        }
+        j++
+      }
+      i = j
+    }
+  }
 tests:
   - name: fires
-    input: "| a | b |\n|---|---|\n1 | 2\n"
+    input: "| a | b |\n|---|---|\n1 | 2\n| 3 | 4\n\nText.\n\nc | d\n--|--\n5 | 6\n"
     want: |
-      3:1:markdownlint.TablePipeStyle:Open every row of a table with a pipe, or none.
+      3:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+      4:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+      8:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+      9:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+      10:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
 
   - name: clean
-    input: "| a | b |\n|---|---|\n| 1 | 2 |\n"
+    input: "| a | b |\n|---|---|\n| 1 | 2 |\n\n```\nc | d\n--|--\n5 | 6\n```\n\nNot a | table.\n\n<!--\ne | f\n--|--\n-->\n"
     want: ""

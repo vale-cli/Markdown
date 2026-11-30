@@ -1,0 +1,42 @@
+extends: script
+message: "Start the page with a top-level heading, or give it a title in the front matter."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md041.md
+level: warning
+# A page that opens with HTML other than an `<h1>`. Front matter and
+# comments before it are passed over, as FirstLineHeading passes over
+# them.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  rest := scope
+  at := 0
+  skip := func(n) {
+    at += n
+    rest = rest[n:]
+  }
+  if text.has_prefix(rest, "---\n") {
+    end := text.index(rest, "\n---")
+    if end >= 0 { skip(end + 4) }
+  }
+  for true {
+    trimmed := text.trim_left(rest, " \t\r\n")
+    skip(len(rest) - len(trimmed))
+    if !text.has_prefix(rest, "<!--") { break }
+    end := text.index(rest, "-->")
+    if end < 0 { break }
+    skip(end + 3)
+  }
+  html := text.re_compile("^<[A-Za-z][^\\n]*")
+  if html.match(rest) && !text.re_match("^<[Hh]1[\\s>]", rest) {
+    m := html.find(rest)
+    matches = append(matches, {begin: at, end: at + len(m[0][0].text)})
+  }
+tests:
+  - name: fires
+    input: "<img src=\"logo.png\" alt=\"The logo\">\n\n# Title\n"
+    want: |
+      1:1:markdownlint.FirstLineHeadingHtml:Start the page with a top-level heading, or give it a title in the front matter.
+  - name: clean
+    input: "<!-- A comment. -->\n\n<h1>Title</h1>\n\nText.\n"
+    want: ""

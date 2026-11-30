@@ -8,7 +8,7 @@ nonword: true
 # a tag. HTML on lines of its own is NoInlineHtmlBlock.
 scope: 'raw & doc(body) & ~doc(pre)'
 tokens:
-  - '(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\\)(?<!<!--(?:(?!-->)[^\n])*)<[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"''<>/=]+(?:\s*=\s*(?:"[^"]*"|''[^'']*''|[^\s"''<>=`]+))?)*\s*/?>'
+  - '(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)(?<!\\)(?<!\]\([ \t]*)(?<!\]:[ \t]*)(?<!<!--(?:(?!-->)[^\n])*)<[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"''<>/=]+(?:\s*=\s*(?:"[^"]*"|''[^'']*''|[^\s"''<>=`]+))?)*\s*/?>'
 tests:
   - name: fires
     input: "Some <b>bold</b> text.\n\nA <Listing number=\"1\" caption=\"Using `Box<T>` here\"> tag.\n\nFigure 4-6 depicts this.\n<img alt=\"Three tables: one holds a pointer\nto the next.\" src=\"img/a.svg\" class=\"center\" />\n"
@@ -18,5 +18,5 @@ tests:
       6:1:markdownlint.NoInlineHtml:Write '<img alt="Three tables: one holds a pointer to the next." src="img/a.svg" class="center" />' in Markdown instead of HTML.
 
   - name: clean
-    input: "Some **bold** text, `<b>` in code, \\<escaped> and <https://example.com>.\n\nRun `docker\nstack deploy -c <file> <name>` now, <!-- and <b> here -->.\n"
+    input: "Some **bold** text, `<b>` in code, \\<escaped> and <https://example.com>.\n\n[foo](<bar baz>)\n\nRun `docker\nstack deploy -c <file> <name>` now, <!-- and <b> here -->.\n"
     want: ""

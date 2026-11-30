@@ -1,11 +1,42 @@
-extends: existence
+extends: script
 message: "Give the footnote some text."
 link: https://rumdl.dev/md068/
 level: warning
-nonword: true
-scope: 'raw & ~doc(pre)'
-tokens:
-  - '^[ \t>]{0,3}\[\^[^\]\s]+\]:[ \t]*$'
+# A definition with nothing after its colon, and nothing indented on the
+# line below it.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "[^") {
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    empty := text.re_compile("^[ \t>]{0,3}\\[\\^[^\\]\\s]+\\]:[ \t]*$")
+    indented := text.re_compile("^[ \t>]*[ \t]+[^\\s>]")
+    lines := text.split(scope, "\n")
+    // The fence that is open, and how far in it is written: one closes it
+    // that is as long, of the same character, and no further in than code.
+    open := ""
+    indent := 0
+    pos := 0
+    for i, line in lines {
+      at := pos
+      pos += len(line) + 1
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+        continue
+      }
+      if open != "" || !empty.match(line) { continue }
+      if i + 1 < len(lines) && indented.match(lines[i+1]) { continue }
+      matches = append(matches, {begin: at, end: at + len(line)})
+    }
+  }
 tests:
   - name: fires
     input: "Text[^a].\n\n[^a]:\n"
@@ -13,5 +44,5 @@ tests:
       3:1:rumdl.EmptyFootnoteDefinition:Give the footnote some text.
 
   - name: clean
-    input: "Text[^a].\n\n[^a]: The note.\n"
+    input: "Text[^a].\n\n[^a]: The note.\n\nMore[^b].\n\n[^b]:\n    Written below.\n\n```\n[^c]:\n```\n"
     want: ""

@@ -6,10 +6,8 @@ scope: 'raw & doc(table)'
 script: |
   text := import("text")
   matches := []
-  code := text.re_compile("`[^`]*`")
   cells := func(row) {
     if text.contains(row, "\\|") { row = text.replace(row, "\\|", "", -1) }
-    if text.contains(row, "`") { row = code.replace(row, "x") }
     row = text.trim_space(row)
     row = text.trim_prefix(text.trim_suffix(row, "|"), "|")
     return text.count(row, "|") + 1
