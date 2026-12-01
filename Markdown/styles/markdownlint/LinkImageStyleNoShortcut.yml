@@ -10,7 +10,7 @@ script: |
   matches := []
   if text.contains(scope, "]:") {
     fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
     bracketed := text.re_compile("\\[([^\\[\\]]+)\\]")
     spaces := text.re_compile("\\s+")
     label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }

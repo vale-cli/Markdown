@@ -3,14 +3,15 @@ message: "This label is already defined on the page."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md053.md
 level: warning
 # A definition whose label an earlier one has, whatever its case. The
-# first is the one a link gets.
+# first is the one a link gets. A line whose address has a space in it
+# defines nothing.
 scope: raw
 script: |
   text := import("text")
   matches := []
   if text.contains(scope, "]:") {
     fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
     spaces := text.re_compile("\\s+")
     seen := {}
     // The fence that is open, and how far in it is written: one closes it
@@ -50,5 +51,5 @@ tests:
       4:1:markdownlint.LinkImageReferenceDefinitionsDuplicate:This label is already defined on the page.
 
   - name: clean
-    input: "A [link] and [another].\n\n```\n[link]: in-code\n```\n\n[link]: https://example.com\n[another]: https://example.org\n"
+    input: "A [link] and [another].\n\n```\n[link]: in-code\n```\n\n[link]: https://example.com\n[another]: https://example.org\n[another]: not a definition, with spaces in it\n"
     want: ""

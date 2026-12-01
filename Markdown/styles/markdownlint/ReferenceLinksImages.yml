@@ -10,7 +10,7 @@ script: |
   matches := []
   if text.contains(scope, "][") {
     fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
     // `[text][label]`, and `[label][]`.
     full := text.re_compile("\\]\\[((?:[^\\]\\n]|\\n[ \t>]*[^\\]\\s>])+)\\]")
     collapsed := text.re_compile("\\[((?:[^\\[\\]\\n]|\\n[ \t>]*[^\\[\\]\\s>])+)\\]\\[\\]")
