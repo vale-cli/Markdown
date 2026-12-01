@@ -50,11 +50,12 @@ const run = (cmd, argv, cwd) => {
   }
 };
 
-// The rules of a style, read once: which have a fix, and their cases.
+// The rules of a style, read once: which have a fix, and their cases. A
+// fix is an action, or what a script says each match should be.
 const read = (style, table) =>
   Object.keys(table).map((name) => {
     const rule = parse(readFileSync(join(styles, style, `${name}.yml`), "utf8"));
-    return { style, name, ...table[name], fixes: Boolean(rule.action), tests: rule.tests ?? [] };
+    return { style, name, ...table[name], fixes: Boolean(rule.action) || /\bfix:/.test(rule.script ?? ""), tests: rule.tests ?? [] };
   });
 const rules = [...read("markdownlint", RULES), ...read("rumdl", RUMDL)];
 

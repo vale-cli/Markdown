@@ -4,7 +4,14 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md005.md
 level: warning
 # `list_indent` is how far the list's first item is indented.
 scope: 'raw & doc(li::first-line)'
-formula: indent != list_indent
+# The formula is how far in the item should be, and the fix puts a
+# numbered item there: markdownlint leaves a bulleted one to MD007.
+formula: list_indent
+condition: "!= indent"
+action:
+  name: edit
+  params:
+    - [regex, '^(?:((?:[ \t]*>)+ ?)|)[ \t]*(?=\d)', '$1$spaces']
 tests:
   - name: fires
     input: "- one\n - two\n\nText.\n\n1. one\n 2. two\n"

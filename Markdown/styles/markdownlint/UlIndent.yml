@@ -5,7 +5,14 @@ level: warning
 # Two spaces for each list a bulleted item is inside. `list_depth` is how
 # many, from 0. A list inside a numbered one is left alone.
 scope: 'raw & doc(ul > li::first-line) & ~doc(ol)'
-formula: indent != list_depth * 2
+# The formula is how far in the item should be, and the fix puts it there,
+# after a quotation's `>`. An item that opens with a second marker is left.
+formula: list_depth * 2
+condition: "!= indent"
+action:
+  name: edit
+  params:
+    - [regex, '^(?:((?:[ \t]*>)+ ?)|)[ \t]*(?=[-*+](?>[ \t]+)(?![-*+][ \t]))', '$1$spaces']
 tests:
   - name: fires
     input: "Text.\n\n  - one\n\nMore.\n\n- one\n    - two\n  - three\n      - four\n\n> Quoted:\n>   - indented\n"

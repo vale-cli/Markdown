@@ -13,7 +13,7 @@ condition: "!= number && number >= 0"
 action:
   name: edit
   params:
-    - [regex, '^([ \t>]*)\d+', '${1}$result']
+    - [regex, '^([ \t>]*)\d+', '${1}$aligned']
 tests:
   - name: fires
     input: "1. one\n3. two\n\nText.\n\n1. one\n1. two\n2. three\n"

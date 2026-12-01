@@ -6,6 +6,9 @@ nonword: true
 scope: 'raw & doc(body > ul > li > ul > li::first-line, section:not(li section) > ul > li > ul > li::first-line)'
 tokens:
   - '\A[-*+](?: {2,}|\t+)(?=[-*+][ \t])'
+# The fix leaves the second marker, which is where markdownlint's ends up.
+action:
+  name: remove
 tests:
   - name: fires
     input: "-   - one\n"

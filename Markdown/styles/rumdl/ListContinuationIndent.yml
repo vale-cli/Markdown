@@ -72,7 +72,10 @@ script: |
           // Further in by four or more is code, but only after a blank line.
           over := n > top.content && n != top.task && (n < top.content + 4 || !blank)
           under := blank && n < top.content
-          if over || under { matches = append(matches, {begin: at, end: at + len(written)}) }
+          // The fix is the line, as far in as the item's text.
+          if over || under {
+            matches = append(matches, {begin: at, end: at + len(written), fix: text.repeat(" ", top.content) + rest})
+          }
         }
       }
       blank = false
