@@ -11,6 +11,15 @@ options:
   dash: '^[ \t>]*-(?=[ \t])'
   asterisk: '^[ \t>]*\*(?=[ \t])'
   plus: '^[ \t>]*\+(?=[ \t])'
+# How each is written, and the fix: the marker the page keeps.
+as:
+  dash: '-'
+  asterisk: '*'
+  plus: '+'
+action:
+  name: edit
+  params:
+    - [regex, '[-*+]$', '$kept']
 tests:
   - name: fires
     input: "- a\n- b\n\nText.\n\n* c\n\nText.\n\n- d\n  * nested star\n  - nested dash\n"

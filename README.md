@@ -212,16 +212,16 @@ $ vale fix --apply docs
 
 Each fix is held to the tool's: `script/fix.mjs` has the tool fix a page
 with one rule, and the style with the rules that stand for it, and the two
-have to leave the same page. Twenty-two of the tools' rules are fixed so
-far:
+have to leave the same page. Twenty-eight of the tools' rules are fixed
+so far:
 
-`MD009`, `MD010`, `MD011`, `MD012`, `MD014`, `MD018`, `MD019`, `MD020`,
-`MD021`, `MD022`, `MD023`, `MD026`, `MD027`, `MD030`, `MD031`, `MD032`,
-`MD034`, `MD039`, `MD047`, `MD058`, and `rumdl`'s `MD064` and `MD071`.
+`MD004`, `MD009`, `MD010`, `MD011`, `MD012`, `MD014`, `MD018`, `MD019`,
+`MD020`, `MD021`, `MD022`, `MD023`, `MD026`, `MD027`, `MD030`, `MD031`,
+`MD032`, `MD034`, `MD039`, `MD047`, `MD049`, `MD050`, `MD058`, and
+`rumdl`'s `MD062`, `MD064`, `MD069`, `MD071`, and `MD076`.
 
-Not yet, where the tool has one: `MD004`, `MD005`, `MD007`, `MD029`,
-`MD037`, `MD038`, `MD049`, `MD050`, and `rumdl`'s `MD062`, `MD065`,
-`MD067`, `MD069`, `MD076`, and `MD077`.
+Not yet, where the tool has one: `MD005`, `MD007`, `MD029`, `MD037`,
+`MD038`, and `rumdl`'s `MD065`, `MD067`, and `MD077`.
 
 One fix differs from `markdownlint`'s: the blank line it puts between a
 heading and a quotation beside it is `>`, and here it is empty.
@@ -241,9 +241,6 @@ It reads your `.vale.ini` to name only the rules you run, and leaves a
 comment about a rule you don't run as it is.
 
 ## Differences from markdownlint
-
-`rumdl.ListItemSpacingBlank` reports the item under a blank line that
-shouldn't be there, where `rumdl` reports the blank line.
 
 - Three rules report the same finding one line away. `NoBlanksBlockquote`
   reports the second quotation, where `markdownlint` reports the blank line

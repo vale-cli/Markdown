@@ -6,7 +6,11 @@ nonword: true
 # Asked of where each link goes, from its `(` to its `)`.
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & url'
 tokens:
-  - '\A\((?=\s|[\s\S]*\s\)\z)'
+  - '\A\((?=\s|[\s\S]*\s\)\z)[\s\S]*\z'
+action:
+  name: edit
+  params:
+    - [regex, '^\(\s*([\s\S]*?)\s*\)$', '($1)']
 tests:
   - name: fires
     input: "See [the guide]( guide.md ) and [ok](ok.md).\n\nAlso [this](late.md ).\n"

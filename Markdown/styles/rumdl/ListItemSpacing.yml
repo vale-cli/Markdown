@@ -10,6 +10,10 @@ level: warning
 # ListItemSpacingBlank reports the blank lines.
 scope: 'raw & doc(li::first-line)'
 formula: list_item > 1 && blank_before == 0 && list_loose > list_tight || list_item > 1 && blank_before == 0 && list_split > 0
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1\n$1$2"]
 tests:
   - name: fires
     input: "1. one\n\n2. two\n\n3. three\n4. four\n\nText.\n\n- a\n\n  More of it.\n- b\n"

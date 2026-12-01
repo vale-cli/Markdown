@@ -8,8 +8,23 @@ scope: 'raw & doc(p:has(em), li:has(em), table:has(em), dd:has(em), dt:has(em), 
 # The page keeps the one it uses first, unless `prefer` names one:
 # `markdownlint.EmphasisStyle[prefer] = underscore`.
 options:
-  asterisk: '(?:(?<![\\*\w])\*(?=[^\s*])(?![^*\n]*\*\w)|(?<=(?<![\\*\w])\*(?![\s*])[^*|`\n]*\n[^*|`]*[^\s*\\])\*(?![*\w]))'
-  underscore: '(?:(?<![\\_\w])_(?=[^\s_])|(?<=(?<![\\_\w])_(?![\s_])[^_|`\n]*\n[^_|`]*[^\s_\\])_(?![_\w]))'
+  asterisk: '(?:(?<![\\\*\w])\*(?=[^\s\*])(?:[^\*\n]|\*\*[^*\n]+\*\*)*?(?<=[^\s\*\\])\*(?![\*\w])|(?<![\\\*\w])\*(?=[^\s\*][^\*|`\n]*\n[^\*|`\n]*[^\s\*\\]\*(?![\*\w]))|(?<![\\\*\w])\*(?![^*\n]*\*\w)[^\s\*]|(?<=(?<![\\\*\w])\*(?![\s\*])[^\*|`\n]*\n[^\*|`]*[^\s\*\\])\*(?![\*\w]))'
+  underscore: '(?:(?<![\\_\w])_(?=[^\s_])(?:[^_\n])*?(?<=[^\s_\\])_(?![_\w])|(?<![\\_\w])_(?=[^\s_][^_|`\n]*\n[^_|`\n]*[^\s_\\]_(?![_\w]))|(?<![\\_\w])_[^\s_]|(?<=(?<![\\_\w])_(?![\s_])[^_|`\n]*\n[^_|`]*[^\s_\\])_(?![_\w]))'
+# Each option is, in turn: the whole of it, where it is written on one
+# line, so that the fix has both its markers to rewrite; the marker that
+# opens it, where the one that closes it is on the next line; one that
+# opens it and nothing is known to close, with the character after it; and
+# the marker that closes it, where the one that opened it is on the line
+# above. The fix rewrites the first, and a marker on its own, and leaves
+# the third: half an emphasis rewritten is none.
+as:
+  asterisk: '*'
+  underscore: '_'
+action:
+  name: edit
+  params:
+    - [regex, '^[*_]([\s\S]+[^\s*_\\])[*_]$', '$kept$1$kept']
+    - [regex, '^[*_]$', '$kept']
 tests:
   - name: fires
     input: "Some *one* here.\n\nSome _two_ here.\n\nAnd *three* again.\n\nThen _an emphasis\nover two lines._ After.\n"

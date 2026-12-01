@@ -3,15 +3,20 @@ message: "Take out the blank line above this item, as the rest of its list has n
 link: https://rumdl.dev/md076/
 level: warning
 # ListItemSpacing's other half: a blank line above an item, in a list most
-# of whose items have none. rumdl reports the blank line, and this the
-# item under it.
+# of whose items have none.
 scope: 'raw & doc(li::first-line)'
 formula: list_item > 1 && blank_before > 0 && list_split == 0 && list_loose <= list_tight
+# The fix is to take out what `blank_before` counted, and the blank line
+# is where the rule is reported, as rumdl reports it.
+action:
+  name: remove
+  params:
+    - blank_before
 tests:
   - name: fires
     input: "- a\n- b\n\n- c\n"
     want: |
-      4:1:rumdl.ListItemSpacingBlank:Take out the blank line above this item, as the rest of its list has none.
+      3:1:rumdl.ListItemSpacingBlank:Take out the blank line above this item, as the rest of its list has none.
 
   - name: clean
     input: "- a\n\n- b\n\n- c\n\nText.\n\n- a\n- b\n  - nested\n\n  - nested\n- c\n"

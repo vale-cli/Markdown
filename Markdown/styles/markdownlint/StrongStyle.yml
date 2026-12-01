@@ -9,8 +9,17 @@ scope: 'raw & doc(p:has(strong), li:has(strong), table:has(strong), dd:has(stron
 # The page keeps the one it uses first, unless `prefer` names one:
 # `markdownlint.StrongStyle[prefer] = underscore`.
 options:
-  asterisk: '(?<![\\*\w])\*\*(?=[^\s*])'
-  underscore: '(?<![\\_\w])__(?=[^\s_])'
+  asterisk: '(?:(?<![\\*\w])\*\*(?=[^\s*])[^*\n]*?(?<=[^\s*\\])\*\*(?!\*)|(?<![\\*\w])\*\*(?=[^\s*]))'
+  underscore: '(?:(?<![\\_\w])__(?=[^\s_])[^_\n]*?(?<=[^\s_\\])__(?!_)|(?<![\\_\w])__(?=[^\s_]))'
+# Each option is the whole of it where it is written on one line, so that
+# the fix has both its markers to rewrite.
+as:
+  asterisk: '**'
+  underscore: '__'
+action:
+  name: edit
+  params:
+    - [regex, '^(?:\*\*|__)([\s\S]+)(?:\*\*|__)$', '$kept$1$kept']
 tests:
   - name: fires
     input: "Some **one** here.\n\nSome __two__ here.\n\nAnd **three** again.\n"

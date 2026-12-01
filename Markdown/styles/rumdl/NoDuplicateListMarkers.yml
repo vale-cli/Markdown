@@ -6,6 +6,10 @@ nonword: true
 scope: 'raw & doc(ul) & ~doc(pre)'
 tokens:
   - '^[ \t>]*([-*+])[ \t]+\1[ \t]+(?=\S)'
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t>]*[-*+])[ \t]+[-*+][ \t]+$', '$1 ']
 tests:
   - name: fires
     input: "- - dup\n- fine\n\nText.\n\n* * again\n"
