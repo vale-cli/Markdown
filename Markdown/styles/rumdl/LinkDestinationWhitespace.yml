@@ -3,10 +3,10 @@ message: "Take the space out from around the link's destination."
 link: https://rumdl.dev/md062/
 level: warning
 nonword: true
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
 tokens:
-  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=\])\((?:[ \t]+|[ \t]*\n[ \t]*)[^)\n]*\)'
-  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=\])\([^)\n]*?[ \t]+\)'
+  - '(?<=\])\((?:[ \t]+|[ \t]*\n[ \t]*)[^)\n]*\)'
+  - '(?<=\])\([^)\n]*?[ \t]+\)'
 tests:
   - name: fires
     input: "See [the guide]( guide.md ) and [ok](ok.md).\n\nAlso [this](late.md ).\n"

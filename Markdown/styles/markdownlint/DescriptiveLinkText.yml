@@ -4,9 +4,9 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md059.md
 level: warning
 ignorecase: true
 nonword: true
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
 tokens:
-  - '(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)(?<![\\!])\[[ \t]*(?:click here|here|link|more)[ \t]*\](?=\(|\[)'
+  - '(?<![\\!])\[[ \t]*(?:click here|here|link|more)[ \t]*\](?=\(|\[)'
 tests:
   - name: fires
     input: "There are reasons. For more, click [here](guide.md).\n\nSee [Link][ref] too.\n\n[ref]: https://example.com\n"

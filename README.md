@@ -234,6 +234,9 @@ report different lines. `script/compare-rumdl.mjs` does the same for the
 `rumdl` style, with the `rumdl` on your `PATH`. A new rule needs an entry in
 `script/rules.mjs`.
 
+A rule that should pass over inline code says so in its scope, with
+`& ~code`: what it finds inside a code span is left out.
+
 A `script` rule that works a line at a time reads `lines`, `line_starts`,
 `line_code`, and `fences` without declaring them: Vale fills them in, the
 scope's lines and where its fenced code is, so that no script splits the

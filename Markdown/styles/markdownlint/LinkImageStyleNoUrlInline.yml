@@ -5,9 +5,9 @@ level: warning
 nonword: true
 # `[https://example.com](https://example.com)`, which says the address
 # twice.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
 tokens:
-  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<![!\\])\[([A-Za-z][A-Za-z0-9+.-]*:[^\]\s]+)\]\(\1\)'
+  - '(?<![!\\])\[([A-Za-z][A-Za-z0-9+.-]*:[^\]\s]+)\]\(\1\)'
 tests:
   - name: fires
     input: "See [https://example.com](https://example.com) for more.\n"
