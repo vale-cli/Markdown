@@ -5,15 +5,17 @@ level: warning
 nonword: true
 # Between words, and not in a code span, a table, or after a marker. A
 # run of four, or eight, is what a tab leaves, and rumdl passes over it.
+# The line a list item opens on is NoMultipleConsecutiveSpacesList's.
 scope: 'raw & doc(p, li, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre, table)'
 tokens:
-  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?<=[^\s>#*+-]|[^\s][>#*+-])(?<!^[ \t>]*\d+[.)])(?!(?: {4})+(?! )) {2,}(?=\S)'
+  - '(?<=\A(?:(?>[^`]+)|(?<!`)``(?!`)(?:(?>[^`]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`]+)|`{2,})*?(?<!`)`(?!`))*)(?<=[^\s>#*+-]|[^\s][>#*+-])(?<!^[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t][^\n]*)?)(?!(?: {4})+(?! )) {2,}(?=\S)'
 tests:
   - name: fires
-    input: "# Title\n\nSome  text here.\n\n- item  two\n"
+    input: "# Title\n\nSome  text here.\n\n- item\n  two  three\n\nA span `that\nwraps`.  Then two spaces.\n"
     want: |
       3:5:rumdl.NoMultipleConsecutiveSpaces:Use one space, not several.
-      5:7:rumdl.NoMultipleConsecutiveSpaces:Use one space, not several.
+      6:6:rumdl.NoMultipleConsecutiveSpaces:Use one space, not several.
+      9:8:rumdl.NoMultipleConsecutiveSpaces:Use one space, not several.
 
   - name: clean
     input: "# Title\n\nSome text here.\n\n| a  | b |\n|----|---|\n| 1  | 2 |\n\nCode `a  b` is left.\n\n1.  A wide marker.\n\nflag    what it does\n"

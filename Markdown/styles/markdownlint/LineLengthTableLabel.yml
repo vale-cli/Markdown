@@ -1,0 +1,122 @@
+extends: script
+message: "Shorten this row: it runs past the limit."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
+level: warning
+# What LineLengthTable passes and shouldn't: a row past 80 with `[text]`
+# in it that no definition makes a link. A script takes no number, so
+# switch this off where LineLengthTable's limit is not 80.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "|") && text.contains(scope, "[") {
+    limit := 80
+    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
+    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
+    delimiter := text.re_compile("^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$")
+    other := text.re_compile("^(#{1,6}([ \t]|$)|>|`{3,}|~{3,}|<[A-Za-z/!])")
+    span := text.re_compile("`[^`]*`")
+    // What LineLengthTable takes for a link, and a label on its own.
+    link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
+    bracketed := text.re_compile("\\[([^\\]]*[^\\]\\sxX][^\\]]*)\\]")
+    spaces := text.re_compile("\\s+")
+    label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
+    row := func(line) { return text.trim_right(text.trim_left(line, " \t>"), " \t") }
+    cells := func(line) {
+      line = row(text.replace(line, "\\|", "", -1))
+      return text.count(text.trim_prefix(text.trim_suffix(line, "|"), "|"), "|") + 1
+    }
+    // How far along the line its last word starts, in characters.
+    wrap := func(line) {
+      at := text.last_index_any(line, " \t")
+      if at < 0 { return 0 }
+      upto := at == len(line) - 1 ? line : line[:at]
+      n := 0
+      for c in upto { n++ }
+      return at == len(line) - 1 ? n : n + 2
+    }
+
+    lines := text.split(scope, "\n")
+    starts := []
+    defined := {}
+    code := {}
+    // The fence that is open, and how far in it is written.
+    open := ""
+    indent := 0
+    pos := 0
+    for i, line in lines {
+      starts = append(starts, pos)
+      pos += len(line) + 1
+      was := open
+      f := fence.find(line)
+      if f {
+        mark := f[0][2].text
+        if open == "" {
+          open = mark
+          indent = len(f[0][1].text)
+        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
+          open = ""
+        }
+      }
+      if was != "" || open != "" {
+        code[string(i)] = true
+        continue
+      }
+      m := definition.find(line)
+      if m { defined[label(m[0][1].text)] = true }
+    }
+
+    n := len(lines)
+    commented := false
+    i := 0
+    for i < n {
+      line := lines[i]
+      if code[string(i)] {
+        i++
+        continue
+      }
+      if commented {
+        if text.contains(line, "-->") { commented = false }
+        i++
+        continue
+      }
+      c := text.last_index(line, "<!--")
+      if c >= 0 && !text.contains(line[c:], "-->") {
+        commented = true
+        i++
+        continue
+      }
+      table := i + 1 < n && text.contains(line, "|") && text.contains(lines[i+1], "|") && delimiter.match(lines[i+1]) && cells(line) == cells(lines[i+1])
+      if !table {
+        i++
+        continue
+      }
+      j := i
+      for j < n {
+        r := row(lines[j])
+        if r == "" || code[string(j)] { break }
+        if j > i + 1 && other.match(r) { break }
+        written := text.trim_right(lines[j], "\r")
+        if len(written) > limit && wrap(written) > limit {
+          bare := span.replace(written, "")
+          found := bracketed.find(bare, -1)
+          if found && !link.match(bare) {
+            linked := false
+            for m in found { if defined[label(m[1].text)] { linked = true } }
+            if !linked { matches = append(matches, {begin: starts[j], end: starts[j] + len(lines[j])}) }
+          }
+        }
+        j++
+      }
+      i = j
+    }
+  }
+tests:
+  - name: fires
+    input: "| a | b |\n|---|---|\n| word word word word word word word word word word word word word word word word word word [K] | 2 |\n"
+    want: |
+      3:1:markdownlint.LineLengthTableLabel:Shorten this row: it runs past the limit.
+
+  - name: clean
+    input: "| a | b |\n|---|---|\n| word word word word word word word word word word word word word word word word word (see [the list]) | 2 |\n| [K] | 2 |\n\n[the list]: https://example.com\n"
+    want: ""

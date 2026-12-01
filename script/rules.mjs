@@ -25,6 +25,7 @@ export const RULES = {
   LineLengthCode: { md: "MD013" },
   LineLengthHeading: { md: "MD013" },
   LineLengthTable: { md: "MD013" },
+  LineLengthTableLabel: { md: "MD013" },
   CommandsShowOutput: { md: "MD014" },
   NoMissingSpaceAtx: { md: "MD018" },
   NoMultipleSpaceAtx: { md: "MD019" },
@@ -113,6 +114,7 @@ export const OFFSET = {
 export const RUMDL = {
   LinkDestinationWhitespace: { md: "MD062" },
   NoMultipleConsecutiveSpaces: { md: "MD064" },
+  NoMultipleConsecutiveSpacesList: { md: "MD064" },
   BlanksAroundHorizontalRules: { md: "MD065" },
   FootnoteValidation: { md: "MD066" },
   FootnoteValidationUnused: { md: "MD066" },

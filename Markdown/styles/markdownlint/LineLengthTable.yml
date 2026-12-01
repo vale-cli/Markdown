@@ -5,10 +5,11 @@ level: warning
 scope: 'raw & doc(table)'
 formula: wrap
 max: 80
-# A row that holds a link is nobody's to break, and so is one whose
-# cell is `[text]` and nothing else, which a definition makes a link.
+# A row that holds a link is nobody's to break. `[text]` is a link when
+# the page defines it, which this rule can't see: it passes every such
+# row, and LineLengthTableLabel reports the ones that hold no link.
 exceptions:
-  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?:\]\(|\]\[|<https?:|https?://|www\.|(?<=(?:^|\|)[ \t]*)\[[^\]\n]*[^\]\sxX][^\]\n]*\](?=[ \t]*(?:\||$)))'
+  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?:\]\(|\]\[|<https?:|https?://|www\.|\[[^\]\n]*[^\]\sxX][^\]\n]*\](?![\[(:]))'
 tests:
   - name: fires
     input: "| a | b |\n|---|---|\n| word word word word word word word word word word word word word word word word word word word word | 2 |\n"

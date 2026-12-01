@@ -6,8 +6,9 @@ level: warning
 # wasn't: `wrap` is how far along a line its last word starts, so a URL
 # that runs past the limit is nobody's to break.
 # The second scope is what no block holds: a comment, or HTML.
+# A footnote's first paragraph is passed over, as a definition is.
 scope:
-  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table)'
+  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table, li[id^="fn"] > p:first-child)'
   - 'raw & ~doc(body)'
 formula: wrap
 max: 80
@@ -30,5 +31,5 @@ tests:
       6:1:markdownlint.LineLength:Break this line: it runs past the limit.
 
   - name: clean
-    input: "A short line.\n\n[a link that runs long](https://example.com/a/very/long/address/that/nobody/can/break/however/hard/they/try)\n\n<!-- a comment that is short -->\n\nxxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx \n\n[a link with a title](https://example.com/a/very/long/address/that/nobody/can/break \"A title\")\n\n* [`net.createConnection(port[, host][, connectListener])`][`net.createConnection(port, host)`]\n\n[`net.createConnection(port, host)`]: https://example.com\n\n[![A badge, with a space after it](https://example.com/a/very/long/address/badge.svg)](https://example.com/a/very/long/address) \n"
+    input: "A short line.\n\n[a link that runs long](https://example.com/a/very/long/address/that/nobody/can/break/however/hard/they/try)\n\n<!-- a comment that is short -->\n\nxxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx xxxxxxxxx \n\n[a link with a title](https://example.com/a/very/long/address/that/nobody/can/break \"A title\")\n\n* [`net.createConnection(port[, host][, connectListener])`][`net.createConnection(port, host)`]\n\n[`net.createConnection(port, host)`]: https://example.com\n\n[![A badge, with a space after it](https://example.com/a/very/long/address/badge.svg)](https://example.com/a/very/long/address) \n\nA note[^1].\n\n[^1]: A footnote, defined here.\n    word word word word word word word word word word word word word word word word word word word word.\n"
     want: ""

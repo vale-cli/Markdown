@@ -37,11 +37,13 @@ can be set to check in more than one way, it is several rules here:
   configuration decides.
 - A rule about the blank lines around something is `...Above` and
   `...Below`. `MD013` is one rule each for text, code, headings, and tables.
+  `LineLengthTableLabel` is the part of the table rule that needs the
+  page's definitions.
 - `ProperNames` is off: it has no names until you give it some.
 - `MD054` reports nothing until a way of writing a link is ruled out, so
   each of its options is a rule that is off: `LinkImageStyleNoInline` is
   `inline: false`.
-- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TableColumnStyleAligned`, `TableColumnStyleCompact`, `TableColumnStyleTight`, `TablePipeStyle`
+- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TableColumnStyleAligned`, `TableColumnStyleCompact`, `TableColumnStyleTight`, `TablePipeStyle`
   are `script` rules; the rest are `existence`, `metric`, `consistency`,
   `occurrence`, `conditional`, and `substitution`.
 
@@ -56,7 +58,7 @@ can be set to check in more than one way, it is several rules here:
 | `MD010` | `no-hard-tabs` | `NoHardTabs` |
 | `MD011` | `no-reversed-links` | `NoReversedLinks` |
 | `MD012` | `no-multiple-blanks` | `NoMultipleBlanks`, `NoMultipleBlanksAtEnd` |
-| `MD013` | `line-length` | `LineLength`, `LineLengthCode`, `LineLengthHeading`, `LineLengthTable` |
+| `MD013` | `line-length` | `LineLength`, `LineLengthCode`, `LineLengthHeading`, `LineLengthTable`, `LineLengthTableLabel` |
 | `MD014` | `commands-show-output` | `CommandsShowOutput` |
 | `MD018` | `no-missing-space-atx` | `NoMissingSpaceAtx` |
 | `MD019` | `no-multiple-space-atx` | `NoMultipleSpaceAtx` |
@@ -112,7 +114,7 @@ holds the ones here so far, named the same way, so it is used beside the
 | `rumdl` rule | Name | Rules |
 | ------------ | ---- | ----- |
 | `MD062` | `link-destination-whitespace` | `LinkDestinationWhitespace` |
-| `MD064` | `no-multiple-consecutive-spaces` | `NoMultipleConsecutiveSpaces` |
+| `MD064` | `no-multiple-consecutive-spaces` | `NoMultipleConsecutiveSpaces`, `NoMultipleConsecutiveSpacesList` |
 | `MD065` | `blanks-around-horizontal-rules` | `BlanksAroundHorizontalRules` |
 | `MD066` | `footnote-validation` | `FootnoteValidation`, `FootnoteValidationUnused` |
 | `MD067` | `footnote-definition-order` | `FootnoteOrder` |
@@ -154,6 +156,7 @@ A number is set with a bracket key:
 | `MD013` `code_block_line_length` | `markdownlint.LineLengthCode[max] = 120` |
 | `MD013` `heading_line_length` | `markdownlint.LineLengthHeading[max] = 100` |
 | `MD013` `code_blocks`, `tables`, `headings` | `markdownlint.LineLengthCode = NO`, and so on |
+| `MD013` `line_length`, for tables | `markdownlint.LineLengthTable[max] = 100`, and `markdownlint.LineLengthTableLabel = NO`: a script takes no number, and holds a row with `[text]` in it to 80 |
 | `MD022` `lines_above`, `lines_below` | `markdownlint.BlanksAroundHeadingsAbove[min] = 2` |
 | `MD027` `list_items` | `markdownlint.NoMultipleSpaceBlockquoteList = NO` |
 
@@ -211,9 +214,6 @@ comment about a rule you don't run as it is.
   `markdownlint`. This is decided by the package's configuration, so a
   different `front_matter_title` is a section of your own.
 - `LineLength` counts characters. `markdownlint` counts an emoji as two.
-- A table row is passed by `LineLengthTable` when it holds a link, as in
-  `markdownlint`. A `[label]` on its own is taken for one only when it is
-  all its cell holds.
 - The rules read Markdown as Vale does. Inside `<!-- vale off -->` nothing is
   reported, and a comment written inside a code block is code, where
   `markdownlint` still obeys it.
