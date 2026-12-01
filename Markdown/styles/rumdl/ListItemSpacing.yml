@@ -85,7 +85,7 @@ script: |
           if len(stack) > 0 && blank >= 0 { stack[len(stack)-1].forced = true }
           stack = append(stack, list)
         }
-      } else if blank >= 0 || text.has_prefix(text.trim_left(line, " "), "#") {
+      } else if blank >= 0 || f || text.has_prefix(text.trim_left(line, " "), "#") {
         for len(stack) > 0 && n < stack[len(stack)-1].content {
           close(stack[len(stack)-1])
           stack = stack[:len(stack)-1]

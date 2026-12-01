@@ -5,8 +5,8 @@ level: warning
 # What a list item holds below its first line starts where its text
 # does. A line further in, unless it is code, is reported,
 # and so is one after a blank line that is not far enough in to stay in
-# the item. Fenced code, headings, and quotations are passed over, as
-# rumdl passes over them.
+# the item. Fenced code, headings, comments, and quotations are passed
+# over, as rumdl passes over them.
 scope: raw
 script: |
   text := import("text")
@@ -49,6 +49,8 @@ script: |
         continue
       }
       if f {
+        // A fence that is not far enough in ends the items above it.
+        for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
         open = f[0][2].text
         indent = n
         blank = false
@@ -64,14 +66,14 @@ script: |
         content := n + len(mark) + len(m[0][3].text)
         if len(m[0][3].text) > 4 || len(m[0][3].text) == 0 { content = n + len(mark) + 1 }
         // A task's text may be lined up with what follows its box.
-        task := text.re_match("^\\[[ xX]\\] ", line[content:]) ? content + 4 : content
+        task := content < len(line) && text.re_match("^\\[[ xX]\\] ", line[content:]) ? content + 4 : content
         stack = append(stack, {indent: n, content: content, task: task})
       } else {
         if blank {
           for len(stack) > 0 && n <= stack[len(stack)-1].indent { stack = stack[:len(stack)-1] }
         }
         top = len(stack) > 0 ? stack[len(stack)-1] : undefined
-        if top && !text.has_prefix(rest, "#") && n > top.indent {
+        if top && !text.has_prefix(rest, "#") && !text.has_prefix(rest, "<!--") && n > top.indent {
           // Further in by four or more is code, but only after a blank line.
           over := n > top.content && n != top.task && (n < top.content + 4 || !blank)
           under := blank && n < top.content
@@ -91,5 +93,5 @@ tests:
       13:1:rumdl.ListContinuationIndent:Line this up with the text of the list item it belongs to.
 
   - name: clean
-    input: "1. one\n   more\n\n   and more\n\n       code\n\n   ```\n     code\n   ```\n\n- a\nlazy\n  - nested\n\n    more\n\nText.\n\n> - quoted\n>\n>    as it likes\n\n- [x] A task\n      lined up with its text.\n- [ ] Another\n  lined up with its box.\n"
+    input: "1. one\n   more\n\n   and more\n\n       code\n\n   ```\n     code\n   ```\n\n- a\nlazy\n  - nested\n\n    more\n\nText.\n\n> - quoted\n>\n>    as it likes\n\n- [x] A task\n      lined up with its text.\n- [ ] Another\n  lined up with its box.\n-\n- An item with nothing in it, above.\n      <!-- A comment, where it likes. -->\n\n```\ncode\n```\n\n    indented\n"
     want: ""

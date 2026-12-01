@@ -70,7 +70,15 @@ const add = (side, md, page, line, name) => {
   if (name) names[`${md}:${page}:${line}`] = name;
 };
 
-const ours = JSON.parse(run(vale, ["--config", ".vale.ini", "--output", "JSON", "pages"]));
+const out = run(vale, ["--config", ".vale.ini", "--output", "JSON", "pages"]);
+let ours;
+try {
+  ours = JSON.parse(out);
+} catch {
+  // Vale stopped: what it said is why.
+  console.error(out);
+  process.exit(2);
+}
 // A rule that fails on a page takes the page's other findings with it.
 const errors = run(vale, ["--config", ".vale.ini", "--output", "line", "pages"]).split("\n").filter((l) => /:E\d+:/.test(l));
 for (const e of new Set(errors)) console.log(`ERROR ${e}`);
