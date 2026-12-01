@@ -31,7 +31,18 @@ script: |
         name := m[1].text
         if !defined[name] {
           end := text.index(scope[m[0].begin:], "\n")
-          definitions = append(definitions, {name: name, begin: m[0].begin, end: end < 0 ? len(scope) : m[0].begin + end})
+          end = end < 0 ? len(scope) : m[0].begin + end
+          // The definition runs on over the lines under it that are
+          // written further in.
+          stop := end
+          for stop < len(scope) {
+            next := text.index(scope[stop+1:], "\n")
+            next = next < 0 ? len(scope) : stop + 1 + next
+            line := scope[stop+1:next]
+            if !(text.has_prefix(line, " ") || text.has_prefix(line, "\t")) || text.trim_space(line) == "" { break }
+            stop = next
+          }
+          definitions = append(definitions, {name: name, begin: m[0].begin, end: end, stop: stop})
         }
         defined[name] = true
       }
@@ -56,15 +67,30 @@ script: |
         referred[name] = true
       }
     }
-    turn := 0
+    // The definitions something refers to, where they are, and the order
+    // they should be in.
+    placed := []
+    by := {}
     for d in definitions {
-      if !referred[d.name] { continue }
-      for turn < len(order) && !defined[order[turn]] { turn++ }
-      if turn < len(order) && order[turn] != d.name {
-        matches = append(matches, {begin: d.begin, end: d.end})
-        break
+      if referred[d.name] {
+        placed = append(placed, d)
+        by[d.name] = d
       }
-      turn++
+    }
+    wanted := []
+    for name in order { if defined[name] { wanted = append(wanted, name) } }
+    for k, d in placed {
+      if wanted[k] == d.name { continue }
+      // The fix puts each definition from here on where its turn is, and
+      // leaves what is written between them.
+      fix := ""
+      for j := k; j < len(placed); j++ {
+        from := by[wanted[j]]
+        fix += scope[from.begin:from.stop]
+        if j + 1 < len(placed) { fix += scope[placed[j].stop:placed[j+1].begin] }
+      }
+      matches = append(matches, {begin: d.begin, end: placed[len(placed)-1].stop, fix: fix})
+      break
     }
   }
 tests:
