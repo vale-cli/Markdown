@@ -1,83 +1,23 @@
-extends: script
+extends: existence
 message: "No definition on this page has the label this link uses."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md052.md
 level: warning
-# A link is reported where it opens. Its text, or its label, may run on
-# to the next line.
-scope: raw
-script: |
-  text := import("text")
-  matches := []
-  if text.contains(scope, "][") {
-    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[([^\\]\\n]+)\\]:[ \t]*(?:<[^>\\n]*>|[^ \t\\n]+)?(?:[ \t]+(?:\"[^\"\\n]*\"?|'[^'\\n]*'?|\\([^)\\n]*\\)?))?[ \t]*$")
-    // `[text][label]`, and `[label][]`.
-    full := text.re_compile("\\]\\[((?:[^\\]\\n]|\\n[ \t>]*[^\\]\\s>])+)\\]")
-    collapsed := text.re_compile("\\[((?:[^\\[\\]\\n]|\\n[ \t>]*[^\\[\\]\\s>])+)\\]\\[\\]")
-    spaces := text.re_compile("[\\s>]*\\n[\\s>]*|\\s+")
-    inside := text.re_compile("\\]\\([^)\\s]*$")
-    label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
-
-    // `fences` is the page's fenced code, each block as where it starts and
-    // ends: Vale's, as `lines` and the rest are.
-    in_code := func(at) {
-      for f in fences { if at >= f[0] && at < f[1] { return true } }
-      return false
-    }
-
-    // The labels the page defines, outside its code.
-    defined := {}
-    definitions := definition.find(scope, -1)
-    if definitions {
-      for m in definitions { if !in_code(m[0].begin) { defined[label(m[1].text)] = true } }
-    }
-
-    reported := {}
-    for n, re in [full, collapsed] {
-      found := re.find(scope, -1)
-      if !found { continue }
-      for m in found {
-        name := label(m[1].text)
-        at := m[0].begin
-        // Not a footnote, a task's `[x]`, or a label the page defines.
-        if name == "" || text.has_prefix(name, "^") || name == "x" || defined[name] { continue }
-        // Not in code, or in a link's destination, where a URL may hold
-        // brackets.
-        start := text.last_index(scope[:at], "\n") + 1
-        if text.count(scope[start:at], "`") % 2 == 1 || inside.match(scope[start:at]) { continue }
-        if in_code(at) { continue }
-        if n == 0 {
-          // Back to the bracket that opens the link's text.
-          depth := 0
-          k := at - 1
-          for k >= 0 && at - k < 1000 {
-            c := scope[k:k+1]
-            if c == "]" {
-              depth++
-            } else if c == "[" {
-              if depth == 0 { break }
-              depth--
-            } else if c == "\n" && k > 0 && scope[k-1:k] == "\n" {
-              k = -1
-            }
-            k--
-          }
-          if k >= 0 && scope[k:k+1] == "[" { start = text.last_index(scope[:k], "\n") + 1 }
-        }
-        if reported[string(start)] { continue }
-        reported[string(start)] = true
-        end := text.index(scope[start:], "\n")
-        if end < 0 { end = len(scope) - start }
-        matches = append(matches, {begin: start, end: start + end})
-      }
-    }
-  }
+nonword: true
+# `[text][label]` and `[label][]`, where the page defines no such label.
+# A task's `[x]` is not a label.
+scope:
+  - 'raw & link.full.undefined'
+  - 'raw & link.collapsed.undefined'
+tokens:
+  - '\A(?![\s\S]*\[[xX]\](?:\[\])?\z)[\s\S]'
 tests:
   - name: fires
     input: "A [link][missing] here.\n\nAn ![image][Gone] there, and a [collapsed][] one.\n\nA [link that\nwraps][missing] here.\n\n[other]: https://example.com\n"
     want: |
-      1:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
-      3:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
-      5:1:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+      1:3:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+      3:5:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+      3:32:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
+      5:3:markdownlint.ReferenceLinksImages:No definition on this page has the label this link uses.
 
   - name: clean
     input: "A [link][Used] and a [used][] one, and `[code][nope]`.\n\n```\n[in][code]\n```\n\nA [label that wraps][two\nwords].\n\n[used]: https://example.com\n[two words]: https://example.org\n"

@@ -1,56 +1,13 @@
-extends: script
+extends: existence
 message: "Write this link another way: not as a label on its own."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
 level: warning
+nonword: true
 # `[label]`, where the page defines the label: without the definition it
 # is text in brackets.
-scope: raw
-script: |
-  text := import("text")
-  matches := []
-  if text.contains(scope, "]:") {
-    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[([^\\]\\n]+)\\]:[ \t]*(?:<[^>\\n]*>|[^ \t\\n]+)?(?:[ \t]+(?:\"[^\"\\n]*\"?|'[^'\\n]*'?|\\([^)\\n]*\\)?))?[ \t]*$")
-    bracketed := text.re_compile("\\[([^\\[\\]]+)\\]")
-    spaces := text.re_compile("\\s+")
-    label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
-    // `fences` is the page's fenced code, each block as where it starts and
-    // ends: Vale's, as `lines` and the rest are.
-    in_code := func(at) {
-      for f in fences { if at >= f[0] && at < f[1] { return true } }
-      return false
-    }
-
-    // The labels the page defines, outside its code, and the lines that
-    // define them.
-    defined := {}
-    defining := {}
-    definitions := definition.find(scope, -1)
-    if definitions {
-      for m in definitions {
-        if in_code(m[0].begin) { continue }
-        defined[label(m[1].text)] = true
-        defining[string(m[0].begin)] = true
-      }
-    }
-
-    for i, line in lines {
-      if !text.contains(line, "[") || line_code[i] != 0 { continue }
-      at := line_starts[i]
-      if defining[string(at)] { continue }
-      found := bracketed.find(line, -1)
-      if !found { continue }
-      for m in found {
-        name := label(m[1].text)
-        if !defined[name] || text.has_prefix(name, "^") { continue }
-        // Not the label of a longer link, a link's text, or in a code span.
-        before := line[:m[0].begin]
-        after := line[m[0].end:]
-        if text.has_suffix(before, "]") || text.has_prefix(after, "[") || text.has_prefix(after, "(") { continue }
-        if text.count(before, "`") % 2 == 1 { continue }
-        matches = append(matches, {begin: at + m[0].begin, end: at + m[0].end})
-      }
-    }
-  }
+scope: 'raw & link.shortcut.defined'
+tokens:
+  - '\A[\s\S]+\z'
 tests:
   - name: fires
     input: "See [site] for more.\n\n[site]: https://example.com\n"

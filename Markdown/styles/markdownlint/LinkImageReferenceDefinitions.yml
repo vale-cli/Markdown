@@ -1,13 +1,12 @@
-extends: conditional
+extends: existence
 message: "Nothing links to the definition '%s'."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md053.md
 level: warning
-scope: meta.class.definition
-first: '^.+$'
-second: '^(.+)$'
-in: meta.class.reference
-exceptions:
-  - '//'
+nonword: true
+# A definition no link on the page uses. `[//]: #` is a comment.
+scope: 'raw & link.definition.unused'
+tokens:
+  - '(?<=\A\[)(?!//\])[^\]]+'
 tests:
   - name: fires
     input: "Text.\n\n[unused]: https://example.com\n"

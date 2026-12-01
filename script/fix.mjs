@@ -119,7 +119,7 @@ for (const [key, group] of [...groups].sort()) {
   reset();
   const on = group.map((r) => `${r.style}.${r.name} = YES`).join("\n");
   writeFileSync(join(dir, ".vale.ini"), `StylesPath = ${styles}\nMinAlertLevel = suggestion\n\n[*.md]\n${on}\n`);
-  const ours = settle(dir, names, () => run(vale, ["--config", ".vale.ini", "fix", "--apply", "pages"], dir));
+  const ours = settle(dir, names, () => run(vale, ["--no-global", "--config", ".vale.ini", "fix", "--apply", "pages"], dir));
   rmSync(dir, { recursive: true });
 
   const differ = pages.map((_, i) => i).filter((i) => ours[i] !== theirs[i]);

@@ -1,82 +1,17 @@
-extends: script
+extends: consistency
 message: "Open and close every row of a table with a pipe, or none."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md055.md
 level: warning
-# The first row of the page's first table says whether a row opens with a
-# pipe and whether it closes with one. Every row after it, in any table,
-# is held to both.
-scope: raw
-script: |
-  text := import("text")
-  matches := []
-  if text.contains(scope, "|") {
-    // `fences` is the page's fenced code, each block as where it starts and
-    // ends: Vale's.
-    in_code := func(at) {
-      for f in fences { if at >= f[0] && at < f[1] { return true } }
-      return false
-    }
-
-    delimiter := text.re_compile("(?m)^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(?:\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$")
-    // What ends a table other than a blank line: another block.
-    other := text.re_compile("^(#{1,6}([ \t]|$)|>|`{3,}|~{3,}|<[A-Za-z/!])")
-    row := func(line) { return text.trim_right(text.trim_left(line, " \t>"), " \t") }
-    cells := func(line) {
-      line = row(text.replace(line, "\\|", "", -1))
-      return text.count(text.trim_prefix(text.trim_suffix(line, "|"), "|"), "|") + 1
-    }
-    // A table is found by the row under its header: each one on the page
-    // that is not in code or a comment, as where its rows start and end.
-    tables := func() {
-      out := []
-      found := delimiter.find(scope, -1)
-      if !found { return out }
-      until := 0
-      for m in found {
-        under := m[0].begin
-        if under < until || under == 0 || !text.contains(m[0].text, "|") { continue }
-        first := text.last_index(scope[:under-1], "\n") + 1
-        header := scope[first:under-1]
-        if !text.contains(header, "|") || cells(header) != cells(m[0].text) || in_code(first) { continue }
-        c := text.last_index(scope[:under-1], "<!--")
-        if c >= 0 && !in_code(c) && !text.contains(scope[c:(c < first ? first : under - 1)], "-->") { continue }
-        quoted := text.has_prefix(text.trim_left(header, " \t"), ">")
-        rows := []
-        at := first
-        for at < len(scope) {
-          end := text.index(scope[at:], "\n")
-          end = end < 0 ? len(scope) : at + end
-          line := scope[at:end]
-          r := row(line)
-          if r == "" { break }
-          if len(rows) > 1 && other.match(r) { break }
-          if len(rows) > 1 && quoted && !text.has_prefix(text.trim_left(line, " \t"), ">") && !text.contains(r, "|") { break }
-          rows = append(rows, {begin: at, end: end, text: line, row: r})
-          at = end + 1
-        }
-        until = at
-        out = append(out, rows)
-      }
-      return out
-    }
-
-    decided := false
-    leads := false
-    trails := false
-    for rows in tables() {
-      for r in rows {
-        lead := text.has_prefix(r.row, "|")
-        trail := text.has_suffix(r.row, "|") && !text.has_suffix(r.row, "\\|") && len(r.row) > 1
-        if !decided {
-          decided = true
-          leads = lead
-          trails = trail
-        } else if lead != leads || trail != trails {
-          matches = append(matches, {begin: r.begin, end: r.end})
-        }
-      }
-    }
-  }
+nonword: true
+# Each row of a table opens with a pipe or doesn't, and closes with one or
+# doesn't. The page keeps the way its first row is written, unless `prefer`
+# names one: `markdownlint.TablePipeStyle[prefer] = leading_and_trailing`.
+scope: 'raw & doc(table)'
+options:
+  leading_and_trailing: '(?m:^[ \t>]*\|.*(?<!\\)\|[ \t]*$)'
+  leading_only: '(?m:^[ \t>]*\|(?:.*(?:[^|\s]|\\\|))?[ \t]*$)'
+  trailing_only: '(?m:^[ \t>]*[^|\s>].*(?<!\\)\|[ \t]*$)'
+  no_leading_or_trailing: '(?m:^[ \t>]*[^|\s>](?:.*(?:[^|\s]|\\\|))?[ \t]*$)'
 tests:
   - name: fires
     input: "| a | b |\n|---|---|\n1 | 2\n| 3 | 4\n\nText.\n\nc | d\n--|--\n5 | 6\n"
@@ -89,4 +24,19 @@ tests:
 
   - name: clean
     input: "| a | b |\n|---|---|\n| 1 | 2 |\n\n```\nc | d\n--|--\n5 | 6\n```\n\nNot a | table.\n\n<!--\ne | f\n--|--\n-->\n"
+    want: ""
+
+  - name: fires, held to both
+    params:
+      prefer: leading_and_trailing
+    input: "a | b\n--|--\n1 | 2\n"
+    want: |
+      1:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+      2:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+      3:1:markdownlint.TablePipeStyle:Open and close every row of a table with a pipe, or none.
+
+  - name: clean, held to none
+    params:
+      prefer: no_leading_or_trailing
+    input: "a | b\n--|--\n1 | 2\n"
     want: ""
