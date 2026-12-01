@@ -210,8 +210,6 @@ comment about a rule you don't run as it is.
 - A page with `title` in its front matter has a title, as in
   `markdownlint`. This is decided by the package's configuration, so a
   different `front_matter_title` is a section of your own.
-- A heading with no text (`##` and nothing after it) is not a heading to
-  these rules, so nothing is reported about it or counted from it.
 - `LineLength` counts characters. `markdownlint` counts an emoji as two.
 - A table row is passed by `LineLengthTable` when it holds a link, as in
   `markdownlint`. A `[label]` on its own is taken for one only when it is
