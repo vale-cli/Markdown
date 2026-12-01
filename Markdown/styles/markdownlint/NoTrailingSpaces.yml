@@ -9,6 +9,8 @@ nonword: true
 scope: 'raw & ~doc(pre) & ~comment'
 tokens:
   - '(?=[ \t\u00A0]+$)(?<![ \t\u00A0])(?!  $)[ \t\u00A0]+$'
+action:
+  name: remove
 tests:
   - name: fires
     input: "A trailing space. \n\nA line break  \nis fine.\n\nA no-break space. \n"

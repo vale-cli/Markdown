@@ -8,6 +8,13 @@ scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
 tokens:
   - '^[ \t]*#+[ \t]{2,}(?=\S[^\n]*[ \t]#+[ \t]*$)'
   - '(?<=^[ \t]*#+[ \t]+\S[^\n]*)(?<=\S)[ \t]{2,}#+[ \t]*$'
+# Whichever end of the heading was matched: one space after its hashes, or
+# one before the ones that close it.
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t]*#+)[ \t]+$', '$1 ']
+    - [regex, '^[ \t]{2,}(#+[ \t]*)$', ' $1']
 tests:
   - name: fires
     input: "#  Title  #\n"

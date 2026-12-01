@@ -26,6 +26,10 @@ script: |
       pos += end + 1
     }
   }
+action:
+  name: edit
+  params:
+    - [suffix, "\n"]
 tests:
   - name: fires
     input: "---\ntitle: T\n---\n# Title\n"

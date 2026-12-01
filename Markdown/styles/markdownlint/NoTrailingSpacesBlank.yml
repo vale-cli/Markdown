@@ -22,6 +22,10 @@ script: |
       }
     }
   }
+action:
+  name: edit
+  params:
+    - [trim_right, ' 	']
 tests:
   - name: fires
     input: "Text.\n \nMore.\n\n- a\n   \n  b\n\n> Quoted.\n> \n> More.\n\n```text \ncode\n```\n"

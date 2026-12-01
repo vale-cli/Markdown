@@ -8,6 +8,10 @@ nonword: true
 scope: 'raw & doc(blockquote p, blockquote h1, blockquote h2, blockquote h3, blockquote h4, blockquote h5, blockquote h6, blockquote table) & ~doc(blockquote li, pre)'
 tokens:
   - '^[ \t]*>[ \t]{2,}\S'
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t]*>)[ \t]+', '$1 ']
 tests:
   - name: fires
     input: ">  Quoted.\n\nText.\n\n> One.\n>   Two.\n\n1. Step:\n\n   >  In a list.\n"

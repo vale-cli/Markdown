@@ -6,6 +6,10 @@ nonword: true
 scope: 'raw'
 tokens:
   - '\t'
+action:
+  name: replace
+  params:
+    - ' '
 tests:
   - name: fires
     input: "Text\twith a tab.\n"

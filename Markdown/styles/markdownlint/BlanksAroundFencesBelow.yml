@@ -5,6 +5,11 @@ level: warning
 scope: 'raw & doc(pre.fenced)'
 # A fence left open runs to the end of what holds it, and is left alone.
 formula: blank_after < 1 && last == 0 && fence_closed == 1
+# A blank line below: in a quotation, one that holds its `>`.
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1$2\n$1"]
 tests:
   - name: fires
     input: "```sh\nls\n```\nText.\n\n- item\n\n  ```sh\n  ls\n  ```\n- next\n"

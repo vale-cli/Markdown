@@ -6,6 +6,11 @@ level: warning
 # one it ends with: the outermost list, not one nested in it.
 scope: 'raw & doc(ul, ol)'
 formula: blank_before < 1 && first == 0 && list_begin == 1
+# A blank line above: in a quotation, one that holds its `>`.
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1\n$1$2"]
 tests:
   - name: fires
     input: "Text.\n- one\n- two\n"

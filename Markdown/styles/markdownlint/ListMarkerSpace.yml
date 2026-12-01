@@ -6,6 +6,10 @@ nonword: true
 scope: 'raw & doc(ul, ol) & ~doc(pre)'
 tokens:
   - '^[ \t>]*(?:[-*+]|\d+[.)])[ \t]{2,}\S'
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t>]*(?:[-*+]|\d+[.)]))[ \t]+', '$1 ']
 tests:
   - name: fires
     input: "-  one\n"

@@ -6,6 +6,11 @@ level: warning
 # one nested in it.
 scope: 'raw & doc(ul, ol)'
 formula: blank_after < 1 && last == 0 && list_end == 1
+# A blank line below: in a quotation, one that holds its `>`.
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1$2\n$1"]
 tests:
   - name: fires
     input: "- one\n- two\n# Next\n\n- a\n  - nested\n\n  ```sh\n  ls\n  ```\n# After\n"

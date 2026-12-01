@@ -6,6 +6,10 @@ nonword: true
 scope: 'raw & doc(h1, h2, h3, h4, h5, h6) & ~doc(li)'
 tokens:
   - '^[ \t]+#'
+action:
+  name: edit
+  params:
+    - [trim_left, ' 	']
 tests:
   - name: fires
     input: "Text.\n\n  # Title\n"

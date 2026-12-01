@@ -6,6 +6,8 @@ nonword: true
 scope: 'raw & ~doc(pre)'
 tokens:
   - '(?<=\n)(?<!\S[ \t]*\n)[ \t]*\n'
+action:
+  name: remove
 tests:
   - name: fires
     input: "One.\n\n\nTwo.\n\n    \nThree.\n"

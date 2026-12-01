@@ -100,6 +100,10 @@ script: |
     }
     for list in stack { close(list) }
   }
+action:
+  name: replace
+  params:
+    - ' '
 tests:
   - name: fires
     input: "# Title\n\n- item  two\n\nText.\n\n1. one  two\n2. three four\n"

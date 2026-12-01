@@ -7,6 +7,8 @@ scope: 'raw'
 tokens:
   # Not on a page that is only front matter.
   - '(?<=\n)\n\z(?<!\A(?:---|\+\+\+)[ \t]*\n(?:(?!(?:---|\+\+\+)[ \t]*\n)[^\n]*\n)*(?:---|\+\+\+)[ \t]*\n+)'
+action:
+  name: remove
 tests:
   - name: fires
     input: "Text.\n\n"

@@ -8,6 +8,10 @@ nonword: true
 scope: 'raw'
 tokens:
   - '[^\n]\z(?<!(?:\A|\n)[ \t>]*(?:<!--(?:(?!-->)[^\n])*-->[ \t>]*)+)(?<!\A(?:---|\+\+\+)[ \t]*\n(?:(?!(?:---|\+\+\+)[ \t]*\n)[^\n]*\n)*(?:---|\+\+\+))'
+action:
+  name: edit
+  params:
+    - [suffix, "\n"]
 tests:
   - name: fires
     input: "Text."

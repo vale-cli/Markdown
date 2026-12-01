@@ -7,6 +7,10 @@ nonword: true
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
 tokens:
   - '(?<!\\)\([^()\n]+\)\[[^\]^\n][^\]\n]*\](?!\()'
+action:
+  name: edit
+  params:
+    - [regex, '^\(([^()\n]+)\)\[([^\]\n]+)\]$', '[$1]($2)']
 tests:
   - name: fires
     input: "See (the guide)[guide.md].\n"

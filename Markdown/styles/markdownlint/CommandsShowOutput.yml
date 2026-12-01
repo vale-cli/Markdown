@@ -36,6 +36,10 @@ script: |
     }
     if all { matches = found }
   }
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t>]*)\$[ \t]+', '$1']
 tests:
   - name: fires
     input: "```sh\n$ ls\n$ pwd\n```\n\n> ```console\n> $ docker run x\n> ```\n\n```bash\n$ one\n\n$ two\n```\n"

@@ -8,6 +8,10 @@ nonword: true
 scope: 'raw & doc(blockquote li:not(blockquote li li)::first-line) & ~doc(pre)'
 tokens:
   - '\A[ \t]*>[ \t]{2,}\S'
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t]*>)[ \t]+', '$1 ']
 tests:
   - name: fires
     input: "> Text.\n>\n>  - item\n>  - next\n"

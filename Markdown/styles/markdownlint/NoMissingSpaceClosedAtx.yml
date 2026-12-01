@@ -10,6 +10,10 @@ scope: 'raw & doc(p, h1, h2, h3, h4, h5, h6)'
 tokens:
   - '^#+[^#\s\\](?:[^#\n]*[^#\s\\])?[ \t]*#+[ \t]*$'
   - '^#+[ \t]+[^#\s](?:[^#\n]*[^#\s\\])?#+[ \t]*$'
+action:
+  name: edit
+  params:
+    - [regex, '^(#+)[ \t]*(.*?)[ \t]*(#+)[ \t]*$', '$1 $2 $3']
 tests:
   - name: fires
     input: "# Title#\n"

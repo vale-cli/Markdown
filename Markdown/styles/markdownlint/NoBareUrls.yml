@@ -4,13 +4,19 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md034.md
 level: warning
 nonword: true
 # What GitHub makes a link of on its own: a URL, `www.` and an address,
-# where each is text. Not in code, a comment, a link, or a tag and what it
+# where each is text, as far as GitHub takes it: not the full stop or the
+# bracket that ends the sentence it is in. Not in code, a comment, a link, or a tag and what it
 # holds on its line.
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~comment & ~link & ~html'
 tokens:
-  - '(?<![A-Za-z])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://\w[^\s<>]*'
+  - '(?<![A-Za-z])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://\w(?:[^\s<>()]|\([^\s<>()]*\))*(?<![?!.,:*_~])'
   - '(?<=^|[\s*_~(])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)www\.\w[^\s<>]*'
-  - '(?<=(?<![A-Za-z0-9._+/<:-])[A-Za-z0-9._+-]+)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
+  - '(?<![A-Za-z0-9._+/<:-])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
+action:
+  name: edit
+  params:
+    - [prefix, '<']
+    - [suffix, '>']
 tests:
   - name: fires
     input: "See https://example.com for more.\n\nA [broken link](https://example.com/{{% param \"x\" %}}/page) here.\n\n[label]: https://example.com/ with a space\n"

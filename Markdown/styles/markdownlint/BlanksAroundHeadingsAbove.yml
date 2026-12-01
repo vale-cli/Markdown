@@ -6,6 +6,11 @@ scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
 formula: blank_before
 min: 1
 condition: first == 0
+# A blank line above: in a quotation, one that holds its `>`.
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1\n$1$2"]
 tests:
   - name: fires
     input: "Text.\n# Title\n\nMore.\nSetext\n------\n"

@@ -7,6 +7,10 @@ scope: 'raw & doc(p)'
 tokens:
   # Not one closed with hashes: that is MD020.
   - '^#{1,6}[^#\s](?![^\n]*#[ \t]*$)'
+action:
+  name: edit
+  params:
+    - [regex, '^(#+)', '$1 ']
 tests:
   - name: fires
     input: "#Title\n"

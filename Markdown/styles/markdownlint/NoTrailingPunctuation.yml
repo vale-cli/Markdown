@@ -6,6 +6,10 @@ nonword: true
 scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
 tokens:
   - '[.,;:!。，；：！][ \t]*#*[ \t]*$'
+action:
+  name: edit
+  params:
+    - [regex, '^.', '']
 tests:
   - name: fires
     input: "# Title.\n"

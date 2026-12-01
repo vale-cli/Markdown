@@ -9,6 +9,10 @@ tokens:
   - '^[ \t]*#+[ \t]{2,}\S(?![^\n]*[ \t]#+[ \t]*$)'
   # A heading with no text, and more than a space after its hashes.
   - '^[ \t]*#+[ \t]{2,}$'
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t]*#+)[ \t]+', '$1 ']
 tests:
   - name: fires
     input: "#  Title\n\n##   \n\nText.\n"

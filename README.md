@@ -200,6 +200,31 @@ swap:
   github: GitHub
 ```
 
+## Fixes
+
+A rule with a fix is applied with Vale's own command, and nothing is
+written where two fixes disagree:
+
+```console
+$ vale fix --apply docs
+```
+
+Each fix is held to the tool's: `script/fix.mjs` has the tool fix a page
+with one rule, and the style with the rules that stand for it, and the two
+have to leave the same page. Twenty-two of the tools' rules are fixed so
+far:
+
+`MD009`, `MD010`, `MD011`, `MD012`, `MD014`, `MD018`, `MD019`, `MD020`,
+`MD021`, `MD022`, `MD023`, `MD026`, `MD027`, `MD030`, `MD031`, `MD032`,
+`MD034`, `MD039`, `MD047`, `MD058`, and `rumdl`'s `MD064` and `MD071`.
+
+Not yet, where the tool has one: `MD004`, `MD005`, `MD007`, `MD029`,
+`MD037`, `MD038`, `MD049`, `MD050`, and `rumdl`'s `MD062`, `MD065`,
+`MD067`, `MD069`, `MD076`, and `MD077`.
+
+One fix differs from `markdownlint`'s: the blank line it puts between a
+heading and a quotation beside it is `>`, and here it is empty.
+
 ## Moving from markdownlint
 
 An inline `<!-- markdownlint-disable MD013 -->` becomes
@@ -279,6 +304,10 @@ $ node script/corpus.mjs --rule MD013 --show 20 ~/src/some-project/docs
 
 `script/ml.mjs` prints what `markdownlint` makes of a page on its standard
 input, for one rule: `printf '# A\n\n# B\n' | node script/ml.mjs MD025`.
+
+`script/fix.mjs` does for fixes what `corpus.mjs` does for findings, on
+the pages it is given: `node script/fix.mjs --rule MD022 --dump out docs`
+writes each page the two fix differently, as each left it.
 
 To move to a newer `markdownlint`, change its version in
 `script/package.json` and run the same steps.

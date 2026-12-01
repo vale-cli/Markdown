@@ -4,6 +4,11 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md058.md
 level: warning
 scope: 'raw & doc(table)'
 formula: blank_before < 1 && first == 0
+# A blank line above: in a quotation, one that holds its `>`.
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1\n$1$2"]
 tests:
   - name: fires
     input: "Text.\n| a | b |\n|---|---|\n| 1 | 2 |\n"
