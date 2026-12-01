@@ -1,12 +1,31 @@
-extends: existence
+extends: script
 message: "Put a blank line after the front matter."
 link: https://rumdl.dev/md071/
 level: warning
-nonword: true
-scope: 'raw'
-tokens:
-  - '(?<=\A---\n(?:(?!---[ \t]*\n)[^\n]*\n)*)---[ \t]*(?=\n[^\n])'
-  - '(?<=\A\+\+\+\n(?:(?!\+\+\+[ \t]*\n)[^\n]*\n)*)\+\+\+[ \t]*(?=\n[^\n])'
+# A script, where a pattern looked back to the top of the page from every
+# rule on it.
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  mark := ""
+  if text.has_prefix(scope, "---\n") { mark = "---" } else if text.has_prefix(scope, "+++\n") { mark = "+++" }
+  if mark != "" {
+    pos := 4
+    for pos < len(scope) {
+      end := text.index(scope[pos:], "\n")
+      line := end < 0 ? scope[pos:] : scope[pos:pos+end]
+      if text.trim_right(line, " \t") == mark {
+        after := pos + len(line) + 1
+        if after < len(scope) && scope[after:after+1] != "\n" {
+          matches = append(matches, {begin: pos, end: pos + len(line)})
+        }
+        break
+      }
+      if end < 0 { break }
+      pos += end + 1
+    }
+  }
 tests:
   - name: fires
     input: "---\ntitle: T\n---\n# Title\n"
