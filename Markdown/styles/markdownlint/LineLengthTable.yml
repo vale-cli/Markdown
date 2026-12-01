@@ -2,14 +2,14 @@ extends: metric
 message: "Shorten this row: it runs past the limit."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
 level: warning
-scope: 'raw & doc(table)'
+scope: 'raw & doc(table) & ~code'
 formula: wrap
 max: 80
 # A row that holds a link is nobody's to break. `[text]` is a link when
 # the page defines it, which this rule can't see: it passes every such
 # row, and LineLengthTableLabel reports the ones that hold no link.
 exceptions:
-  - '(?<=^(?:(?>[^`\n]+)|(?<!`)``(?!`)(?:(?>[^`\n]+)|`(?!`)|`{3,})*?(?<!`)``(?!`)|(?<!`)`(?!`)(?:(?>[^`\n]+)|`{2,})*?(?<!`)`(?!`))*)(?:\]\(|\]\[|<https?:|https?://|www\.|\[[^\]\n]*[^\]\sxX][^\]\n]*\](?![\[(:]))'
+  - '(?:\]\(|\]\[|<https?:|https?://|www\.|\[[^\]\n]*[^\]\sxX][^\]\n]*\](?![\[(:]))'
 tests:
   - name: fires
     input: "| a | b |\n|---|---|\n| word word word word word word word word word word word word word word word word word word word word | 2 |\n"
