@@ -4,7 +4,12 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md029.md
 level: warning
 # Counted from 1, or from 0 in a list that opens with 0.
 scope: 'raw & doc(ol > li::first-line) & ~doc(pre)'
-formula: "number >= 0 && number != ((list_second >= 0 && list_start == 0) ? item - 1 : item)"
+formula: "(list_second >= 0 && list_start == 0) ? item - 1 : item"
+condition: "!= number && number >= 0"
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t>]*)\d+', '${1}$result']
 tests:
   - name: fires
     input: "1. one\n1. two\n1. three\n\nText.\n\n3. one\n4. two\n"

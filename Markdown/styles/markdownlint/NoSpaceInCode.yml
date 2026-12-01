@@ -7,18 +7,27 @@ nonword: true
 # Space just inside either is reported, there. One space at each end is
 # how a span holds a backtick, and is left: more than one is not, and nor
 # is space at one end only, unless a backtick is what it sets off.
+# The match is the whole span, so that the fix has both its ends: one
+# space at each where one end had one and the other more, and none where
+# neither end was right.
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & code'
 tokens:
-  - '\A`+(?=\s+\S)(?!\s+`+\z)(?:(?= \s[\s\S]* `+\z)|(?! [\s\S]* `+\z)(?!\s`))'
-  - '(?<=\S\s+)(?<!\A`+\s+)(?:(?<=\A`+ [\s\S]*\s )|(?<!\A`+ [\s\S]* )(?<!`\s))`+\z'
+  - '\A`+(?=\s+\S)(?!\s+`+\z)(?:(?= \s[\s\S]* `+\z)|(?! [\s\S]* `+\z)(?!\s`))[\s\S]*\z'
+  - '\A[\s\S]*?(?<=\S\s+)(?<!\A`+\s+)(?:(?<=\A`+ [\s\S]*\s )|(?<!\A`+ [\s\S]* )(?<!`\s))`+\z'
+action:
+  name: edit
+  params:
+    - [regex, '^(`+) (\S|\S[\s\S]*?\S)\s{2,}(`+)$', '$1 $2 $3']
+    - [regex, '^(`+)\s{2,}(\S|\S[\s\S]*?\S) (`+)$', '$1 $2 $3']
+    - [regex, '^(`+)(?! \S(?:[\s\S]*\S)? `+$)\s*([\s\S]*?)\s*(`+)$', '$1$2$3']
 tests:
   - name: fires
     input: "Run ` ls` now.\n\nA comma (`, `) and a long paragraph with a comma, before it,\nand `worker_threads ` here.\n\n| a | b | c |\n|---|---|---|\n| `x` | `|`, `-` | y |\n"
     want: |
       1:5:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
-      3:13:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
-      4:21:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
-      8:14:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
+      3:10:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
+      4:5:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
+      8:11:markdownlint.NoSpaceInCode:Take the space out from inside the code span.
 
   - name: clean
     input: "Run `ls` now, ` padded ` and `` ` `` too: `-`, `!`, `` ` ``, `=`, `<`.\n\nA span over two lines, `like\nthis one`, is fine.\n\n| a | b |\n|---|---|\n| `x \\| y` | `z` |\n"

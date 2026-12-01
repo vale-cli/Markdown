@@ -7,7 +7,13 @@ level: warning
 # `number` what it is written with, and `list_start` and `list_second`
 # what the list's first two items are written with.
 scope: 'raw & doc(ol > li::first-line) & ~doc(pre)'
-formula: "number >= 0 && number != ((list_second >= 0 && (list_second != 1 || list_start == 0)) ? (list_start == 0 ? item - 1 : item) : 1)"
+# The formula is the number the item should have, and the fix writes it.
+formula: "(list_second >= 0 && (list_second != 1 || list_start == 0)) ? (list_start == 0 ? item - 1 : item) : 1"
+condition: "!= number && number >= 0"
+action:
+  name: edit
+  params:
+    - [regex, '^([ \t>]*)\d+', '${1}$result']
 tests:
   - name: fires
     input: "1. one\n3. two\n\nText.\n\n1. one\n1. two\n2. three\n"

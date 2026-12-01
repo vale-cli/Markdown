@@ -1,0 +1,19 @@
+extends: metric
+message: "Put a blank line above this rule."
+link: https://rumdl.dev/md065/
+level: warning
+scope: 'raw & doc(hr)'
+formula: blank_before < 1 && first == 0
+action:
+  name: edit
+  params:
+    - [regex, '^((?:[ \t]*>)*)(.*)$', "$1\n$1$2"]
+tests:
+  - name: fires
+    input: "Text.\n***\n\nMore.\n"
+    want: |
+      2:1:rumdl.BlanksAroundHorizontalRulesAbove:Put a blank line above this rule.
+
+  - name: clean
+    input: "Text.\n\n***\n\nMore.\n"
+    want: ""
