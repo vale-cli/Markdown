@@ -1,68 +1,16 @@
-extends: script
+extends: existence
 message: "Take the space out from inside the code span."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md038.md
 level: warning
-# A code span with space just inside its marks: at one end, or more than
-# one at either. One space at each end is how a span holds a backtick.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
-script: |
-  text := import("text")
-  matches := []
-  if text.contains(scope, "` ") || text.contains(scope, " `") || text.contains(scope, "`\t") || text.contains(scope, "\t`") {
-    blank := func(c) { return c == " " || c == "\t" || c == "\n" }
-    n := len(scope)
-    // In a table a pipe ends the cell, and with it a span left open:
-    // one written inside a span has to be escaped.
-    rows := text.split(scope, "\n")
-    table := len(rows) > 1 && text.contains(rows[1], "|") && text.re_match("^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$", rows[1])
-    i := 0
-    for i < n {
-      // On to the next backtick, or the next escape.
-      next := text.index_any(scope[i:], "`\\")
-      if next < 0 { break }
-      i += next
-      c := scope[i:i+1]
-      if c == "\\" { i += 2; continue }
-      // A span opens with a run of backticks and closes with the next
-      // run as long.
-      j := i
-      for j < n && scope[j:j+1] == "`" { j++ }
-      run := j - i
-      shut := -1
-      k := j
-      for k < n {
-        next := text.index_any(scope[k:], table ? "`|\n" : "`")
-        if next < 0 { break }
-        k += next
-        if scope[k:k+1] == "\n" || scope[k:k+1] == "|" && scope[k-1:k] != "\\" { break }
-        if scope[k:k+1] != "`" { k++; continue }
-        m := k
-        for m < n && scope[m:m+1] == "`" { m++ }
-        if m - k == run { shut = k; break }
-        k = m
-      }
-      if shut < 0 { i = j; continue }
-
-      from := j
-      to := shut
-      // One space at each end is padding, when the span holds more.
-      padded := to - from > 2 && scope[from:from+1] == " " && scope[to-1:to] == " " && text.trim_space(scope[from:to]) != ""
-      if padded { from++; to-- }
-      lead := from
-      for lead < to && blank(scope[lead:lead+1]) { lead++ }
-      tail := to
-      for tail > from && blank(scope[tail-1:tail]) { tail-- }
-      if lead < to {
-        before := lead - from
-        if scope[lead:lead+1] == "`" && !padded { before-- }
-        after := to - tail
-        if scope[tail-1:tail] == "`" && !padded { after-- }
-        if before > 0 { matches = append(matches, {begin: i, end: j}) }
-        if after > 0 { matches = append(matches, {begin: shut, end: shut + run}) }
-      }
-      i = shut + run
-    }
-  }
+nonword: true
+# Asked of each code span, from its opening backticks to its closing ones.
+# Space just inside either is reported, there. One space at each end is
+# how a span holds a backtick, and is left: more than one is not, and nor
+# is space at one end only, unless a backtick is what it sets off.
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & code'
+tokens:
+  - '\A`+(?=\s+\S)(?!\s+`+\z)(?:(?= \s[\s\S]* `+\z)|(?! [\s\S]* `+\z)(?!\s`))'
+  - '(?<=\S\s+)(?<!\A`+\s+)(?:(?<=\A`+ [\s\S]*\s )|(?<!\A`+ [\s\S]* )(?<!`\s))`+\z'
 tests:
   - name: fires
     input: "Run ` ls` now.\n\nA comma (`, `) and a long paragraph with a comma, before it,\nand `worker_threads ` here.\n\n| a | b | c |\n|---|---|---|\n| `x` | `|`, `-` | y |\n"

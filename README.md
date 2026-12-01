@@ -43,7 +43,7 @@ can be set to check in more than one way, it is several rules here:
 - `MD054` reports nothing until a way of writing a link is ruled out, so
   each of its options is a rule that is off: `LinkImageStyleNoInline` is
   `inline: false`.
-- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnStyle`, `TablePipeStyle`
+- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnStyle`, `TablePipeStyle`
   are `script` rules; the rest are `existence`, `metric`, `consistency`,
   `occurrence`, `conditional`, and `substitution`.
 
@@ -244,6 +244,9 @@ serves each way of a rule, and a rule that extends it sets its own with
 A rule that should pass over inline code says so in its scope, with
 `& ~code`: what it finds inside a code span is left out. `~comment`,
 `~link`, `~url` (where a link goes) and `~html` (a tag) do the same.
+Without the `~`, each is what the rule reads: `raw & code` is every code
+span, `raw & url` where every link goes, and `raw & link.inline` every link
+written `[text](to)`.
 
 A `script` rule that works a line at a time reads `lines`, `line_starts`,
 `line_code`, and `fences` without declaring them: Vale fills them in, the

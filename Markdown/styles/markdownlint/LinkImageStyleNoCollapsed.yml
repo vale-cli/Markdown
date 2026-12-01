@@ -4,14 +4,14 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
 level: warning
 nonword: true
 # `[label][]`.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & link.collapsed'
 tokens:
-  - '(?<!\\)\]\[\]'
+  - '\A.'
 tests:
   - name: fires
     input: "See [site][] for more.\n\n[site]: https://example.com\n"
     want: |
-      1:10:markdownlint.LinkImageStyleNoCollapsed:Write this link another way: not with empty brackets after its text.
+      1:5:markdownlint.LinkImageStyleNoCollapsed:Write this link another way: not with empty brackets after its text.
   - name: clean
     input: "See [the site][site] and `[site][]`.\n\n[site]: https://example.com\n"
     want: ""
