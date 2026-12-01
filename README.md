@@ -239,7 +239,8 @@ report different lines. `script/compare-rumdl.mjs` does the same for the
 The cases are small. `script/corpus.mjs` holds the styles against the
 tools on real pages: it lints every Markdown file under the paths it is
 given three ways, with each tool's defaults, and lists the lines a rule
-reports that its tool doesn't, and the other way round:
+reports that its tool doesn't, and the other way round. A finding the two
+report a line apart is one they agree on:
 
 ```console
 $ node script/corpus.mjs ~/src/some-project/docs

@@ -2,7 +2,8 @@
 // holds each rule against its own cases. Every Markdown file under the
 // paths given is linted three ways, with each tool's defaults, and the
 // lines each rule reports are counted: by both, by the style alone, and
-// by the tool alone.
+// by the tool alone. A finding the two report a line apart counts as one
+// they agree on.
 //
 //   node corpus.mjs [--rule MD013] [--show 5] path...
 //
@@ -101,13 +102,25 @@ const where = (key) => {
 let both = 0;
 let alone = 0;
 let missed = 0;
+let near = 0;
 const keys = [...new Set([...Object.keys(found.ours), ...Object.keys(found.theirs)])].sort();
 for (const key of keys) {
   if (only && !key.endsWith(only)) continue;
   const a = found.ours[key] ?? new Set();
   const b = found.theirs[key] ?? new Set();
-  const extra = [...a].filter((k) => !b.has(k)).sort();
-  const lost = [...b].filter((k) => !a.has(k)).sort();
+  let extra = [...a].filter((k) => !b.has(k)).sort();
+  let lost = [...b].filter((k) => !a.has(k)).sort();
+  // The same finding a line apart is the same finding: an underlined
+  // heading reported on its underline, say, and on its text.
+  const paired = new Set();
+  extra = extra.filter((k) => {
+    const [page, line] = k.split(":");
+    const twin = [Number(line) - 1, Number(line) + 1].map((n) => `${page}:${n}`).find((t) => lost.includes(t) && !paired.has(t));
+    if (twin) paired.add(twin);
+    return !twin;
+  });
+  lost = lost.filter((k) => !paired.has(k));
+  near += paired.size;
   both += a.size - extra.length;
   alone += extra.length;
   missed += lost.length;
@@ -118,4 +131,4 @@ for (const key of keys) {
 }
 
 rmSync(dir, { recursive: true });
-console.log(`${pages.length} pages: ${both} findings agree, ${alone} only the style, ${missed} only the tool`);
+console.log(`${pages.length} pages: ${both} findings agree${near ? ` (${near} of them a line apart)` : ""}, ${alone} only the style, ${missed} only the tool`);
