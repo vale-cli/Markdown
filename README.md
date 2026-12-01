@@ -242,7 +242,8 @@ serves each way of a rule, and a rule that extends it sets its own with
 `params+`, as `TableColumnStyleAligned` does.
 
 A rule that should pass over inline code says so in its scope, with
-`& ~code`: what it finds inside a code span is left out.
+`& ~code`: what it finds inside a code span is left out. `~comment`,
+`~link`, `~url` (where a link goes) and `~html` (a tag) do the same.
 
 A `script` rule that works a line at a time reads `lines`, `line_starts`,
 `line_code`, and `fences` without declaring them: Vale fills them in, the

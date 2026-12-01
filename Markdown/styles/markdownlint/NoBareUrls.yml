@@ -3,18 +3,14 @@ message: "Put '%s' in angle brackets, or make it a link."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md034.md
 level: warning
 nonword: true
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
 # What GitHub makes a link of on its own: a URL, `www.` and an address,
-# where each is text. Not in a code span, a link's text or target, a
-# definition, or an HTML tag and what it holds.
+# where each is text. Not in code, a comment, a link, or a tag and what it
+# holds on its line.
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~comment & ~link & ~html'
 tokens:
-  - '(?=https?://\w)(?<![A-Za-z<])(?<!<!--(?:(?!-->)[^\n])*)(?<!\]\(\s*[^)\s]*)(?<!\]:[ \t]*)(?<!\[[^\]\n]*)(?<!<[A-Za-z/](?:[^<>\n]|\n(?!\n))*)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://[^\s<>]+'
-  # A URL in what would be a definition, had its destination no space in it.
-  - '(?<=^ {0,3}\[[^\]\n]+\]:[ \t]*)https?://[^\s<>]+(?=[ \t]+[^"''(\s])'
-  # A URL in what would be a link, had its destination no space in it.
-  - '(?<=\]\([ \t]*)https?://[^\s<>)]+(?=[ \t]+[^"''(\s])'
-  - '(?=www\.\w)(?<=^|[\s*_~(])(?<!\]\(\s*[^)\s]*)(?<!\]:[ \t]*)(?<!\[[^\]\n]*)(?<!<[A-Za-z/](?:[^<>\n]|\n(?!\n))*)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)www\.[^\s<>]+'
-  - '(?=@[A-Za-z0-9-]+\.[A-Za-z0-9])(?<=(?<![A-Za-z0-9._+/<:-])[A-Za-z0-9._+-]+)(?<!\]\(\s*[^)\s]*)(?<!\]:[ \t]*)(?<!\[[^\]\n]*)(?<!<[A-Za-z/](?:[^<>\n]|\n(?!\n))*)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
+  - '(?<![A-Za-z])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://\w[^\s<>]*'
+  - '(?<=^|[\s*_~(])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)www\.\w[^\s<>]*'
+  - '(?<=(?<![A-Za-z0-9._+/<:-])[A-Za-z0-9._+-]+)(?<!<[A-Za-z][^<>\n]*>[^<\n]*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
 tests:
   - name: fires
     input: "See https://example.com for more.\n\nA [broken link](https://example.com/{{% param \"x\" %}}/page) here.\n\n[label]: https://example.com/ with a space\n"

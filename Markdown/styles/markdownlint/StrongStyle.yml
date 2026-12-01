@@ -7,9 +7,9 @@ nonword: true
 first: true
 # One way of writing bold on a page, whichever it uses first. Read where
 # there is bold, and not inside a code span.
-scope: 'raw & doc(p:has(strong), li:has(strong), table:has(strong), dd:has(strong), dt:has(strong), blockquote:has(strong), h1:has(strong), h2:has(strong), h3:has(strong), h4:has(strong), h5:has(strong), h6:has(strong)) & ~doc(pre) & ~code'
+scope: 'raw & doc(p:has(strong), li:has(strong), table:has(strong), dd:has(strong), dt:has(strong), blockquote:has(strong), h1:has(strong), h2:has(strong), h3:has(strong), h4:has(strong), h5:has(strong), h6:has(strong)) & ~doc(pre) & ~code & ~url & ~html'
 either:
-  '(?<!\]\([^)\n]*)(?<!\]:[ \t]*\S*)(?<!<[^<>\s]*)(?<![\\*\w])\*\*(?=[^\s*])': '(?<!\]\([^)\n]*)(?<!\]:[ \t]*\S*)(?<!<[^<>\s]*)(?<![\\_\w])__(?=[^\s_])'
+  '(?<![\\*\w])\*\*(?=[^\s*])': '(?<![\\_\w])__(?=[^\s_])'
 tests:
   - name: fires
     input: "Some **one** here.\n\nSome __two__ here.\n\nAnd **three** again.\n"
