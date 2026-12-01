@@ -10,8 +10,14 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "|") {
-    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    delimiter := text.re_compile("^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$")
+    // `fences` is the page's fenced code, each block as where it starts and
+    // ends: Vale's.
+    in_code := func(at) {
+      for f in fences { if at >= f[0] && at < f[1] { return true } }
+      return false
+    }
+
+    delimiter := text.re_compile("(?m)^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(?:\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$")
     // What ends a table other than a blank line: another block.
     other := text.re_compile("^(#{1,6}([ \t]|$)|>|`{3,}|~{3,}|<[A-Za-z/!])")
     row := func(line) { return text.trim_right(text.trim_left(line, " \t>"), " \t") }
@@ -19,73 +25,56 @@ script: |
       line = row(text.replace(line, "\\|", "", -1))
       return text.count(text.trim_prefix(text.trim_suffix(line, "|"), "|"), "|") + 1
     }
-    lines := text.split(scope, "\n")
-    starts := []
-    pos := 0
-    for line in lines {
-      starts = append(starts, pos)
-      pos += len(line) + 1
+    // A table is found by the row under its header: each one on the page
+    // that is not in code or a comment, as where its rows start and end.
+    tables := func() {
+      out := []
+      found := delimiter.find(scope, -1)
+      if !found { return out }
+      until := 0
+      for m in found {
+        under := m[0].begin
+        if under < until || under == 0 || !text.contains(m[0].text, "|") { continue }
+        first := text.last_index(scope[:under-1], "\n") + 1
+        header := scope[first:under-1]
+        if !text.contains(header, "|") || cells(header) != cells(m[0].text) || in_code(first) { continue }
+        c := text.last_index(scope[:under-1], "<!--")
+        if c >= 0 && !in_code(c) && !text.contains(scope[c:(c < first ? first : under - 1)], "-->") { continue }
+        quoted := text.has_prefix(text.trim_left(header, " \t"), ">")
+        rows := []
+        at := first
+        for at < len(scope) {
+          end := text.index(scope[at:], "\n")
+          end = end < 0 ? len(scope) : at + end
+          line := scope[at:end]
+          r := row(line)
+          if r == "" { break }
+          if len(rows) > 1 && other.match(r) { break }
+          if len(rows) > 1 && quoted && !text.has_prefix(text.trim_left(line, " \t"), ">") && !text.contains(r, "|") { break }
+          rows = append(rows, {begin: at, end: end, text: line, row: r})
+          at = end + 1
+        }
+        until = at
+        out = append(out, rows)
+      }
+      return out
     }
+
     decided := false
-    commented := false
     leads := false
     trails := false
-    // The fence that is open, and how far in it is written: one closes it
-    // that is as long, of the same character, and no further in than code.
-    open := ""
-    indent := 0
-    n := len(lines)
-    i := 0
-    for i < n {
-      line := lines[i]
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if f {
-        mark := f[0][2].text
-        if open == "" {
-          open = mark
-          indent = len(f[0][1].text)
-        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
-        i++
-        continue
-      }
-      // Nor is a table read inside a comment.
-      if commented {
-        if text.contains(line, "-->") { commented = false }
-        i++
-        continue
-      }
-      c := text.last_index(line, "<!--")
-      if open == "" && c >= 0 && !text.contains(line[c:], "-->") {
-        commented = true
-        i++
-        continue
-      }
-      table := open == "" && i + 1 < n && text.contains(line, "|") && text.contains(lines[i+1], "|") && delimiter.match(lines[i+1]) && cells(line) == cells(lines[i+1])
-      if !table {
-        i++
-        continue
-      }
-      quoted := text.has_prefix(text.trim_left(line, " \t"), ">")
-      j := i
-      for j < n {
-        r := row(lines[j])
-        if r == "" { break }
-        if j > i + 1 && other.match(r) { break }
-        if j > i + 1 && quoted && !text.has_prefix(text.trim_left(lines[j], " \t"), ">") && !text.contains(r, "|") { break }
-        lead := text.has_prefix(r, "|")
-        trail := text.has_suffix(r, "|") && !text.has_suffix(r, "\\|") && len(r) > 1
+    for rows in tables() {
+      for r in rows {
+        lead := text.has_prefix(r.row, "|")
+        trail := text.has_suffix(r.row, "|") && !text.has_suffix(r.row, "\\|") && len(r.row) > 1
         if !decided {
           decided = true
           leads = lead
           trails = trail
         } else if lead != leads || trail != trails {
-          matches = append(matches, {begin: starts[j], end: starts[j] + len(lines[j])})
+          matches = append(matches, {begin: r.begin, end: r.end})
         }
-        j++
       }
-      i = j
     }
   }
 tests:

@@ -12,20 +12,16 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "\n") {
-    fence := text.re_compile("^( *)(`{3,}|~{3,})(.*)$")
     item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +|$)")
     rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
     // The open items, outermost first: where each one's marker is, and
     // where its text starts.
     stack := []
-    open := ""
-    indent := 0
+    fenced := false
     blank := false
     matter := text.has_prefix(scope, "---\n")
-    pos := 0
-    for i, written in text.split(scope, "\n") {
-      at := pos
-      pos += len(written) + 1
+    for i, written in lines {
+      at := line_starts[i]
       if matter {
         if i > 0 && text.trim_right(written, " \t") == "---" { matter = false }
         continue
@@ -37,22 +33,20 @@ script: |
         if c == '\t' { n += 4 - n % 4 } else { n++ }
       }
       line := text.repeat(" ", n) + rest
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if open != "" {
-        if f && f[0][2].text[:1] == open[:1] && len(f[0][2].text) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
+      // `line_code` is Vale's: 1 inside fenced code, 2 on a fence's own line.
+      if line_code[i] == 1 { continue }
+      if line_code[i] == 2 && fenced {
+        fenced = false
         continue
       }
       if rest == "" {
         blank = true
         continue
       }
-      if f {
+      if line_code[i] == 2 {
         // A fence that is not far enough in ends the items above it.
         for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
-        open = f[0][2].text
-        indent = n
+        fenced = true
         blank = false
         continue
       }

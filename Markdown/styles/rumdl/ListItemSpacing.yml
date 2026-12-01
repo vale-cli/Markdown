@@ -12,21 +12,13 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "\n") {
-    fence := text.re_compile("^( *)(`{3,}|~{3,})(.*)$")
     quote := text.re_compile("^[ \t]*(>[ \t]?)+")
     item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +|$)")
     rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
-    lines := text.split(scope, "\n")
-    starts := []
-    pos := 0
-    for line in lines {
-      starts = append(starts, pos)
-      pos += len(line) + 1
-    }
     report := func(i) {
       n := len(lines[i])
       if n == 0 { n = 1 }
-      matches = append(matches, {begin: starts[i], end: starts[i] + n})
+      matches = append(matches, {begin: line_starts[i], end: line_starts[i] + n})
     }
     // A list that has ended: what its gaps should have been.
     close := func(list) {
@@ -41,20 +33,23 @@ script: |
 
     // The lists that are open, outermost first.
     stack := []
-    open := ""
-    indent := 0
+    fenced := false
     // The first of the blank lines just above this one, if there are any.
     blank := -1
     for i, written in lines {
       line := text.replace(written, "\t", "    ", -1)
       q := text.contains(line, ">") ? quote.find(line) : undefined
       if q { line = line[len(q[0][0].text):] }
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if open != "" {
-        if f && f[0][2].text[:1] == open[:1] && len(f[0][2].text) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
+      // `line_code` is Vale's: 1 inside fenced code, 2 on a fence's own line.
+      if line_code[i] == 1 { continue }
+      f := false
+      if line_code[i] == 2 {
+        if fenced {
+          fenced = false
+          continue
         }
-        continue
+        fenced = true
+        f = true
       }
       if text.trim_space(line) == "" {
         if blank < 0 { blank = i }
@@ -92,10 +87,6 @@ script: |
           stack = stack[:len(stack)-1]
         }
         if len(stack) > 0 && blank >= 0 { stack[len(stack)-1].forced = true }
-      }
-      if f {
-        open = f[0][2].text
-        indent = len(f[0][1].text)
       }
       blank = -1
     }

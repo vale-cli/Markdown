@@ -234,6 +234,11 @@ report different lines. `script/compare-rumdl.mjs` does the same for the
 `rumdl` style, with the `rumdl` on your `PATH`. A new rule needs an entry in
 `script/rules.mjs`.
 
+A `script` rule that works a line at a time reads `lines`, `line_starts`,
+`line_code`, and `fences` without declaring them: Vale fills them in, the
+scope's lines and where its fenced code is, so that no script splits the
+page or follows its fences itself.
+
 The cases are small. `script/corpus.mjs` holds the styles against the
 tools on real pages: it lints every Markdown file under the paths it is
 given three ways, with each tool's defaults, and lists the lines a rule

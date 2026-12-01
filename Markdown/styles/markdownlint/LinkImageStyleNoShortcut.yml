@@ -9,44 +9,34 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "]:") {
-    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
+    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[([^\\]\\n]+)\\]:[ \t]*(?:<[^>\\n]*>|[^ \t\\n]+)?(?:[ \t]+(?:\"[^\"\\n]*\"?|'[^'\\n]*'?|\\([^)\\n]*\\)?))?[ \t]*$")
     bracketed := text.re_compile("\\[([^\\[\\]]+)\\]")
     spaces := text.re_compile("\\s+")
     label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
-    lines := text.split(scope, "\n")
-
-    // The labels the page defines, outside its code.
-    defined := {}
-    code := {}
-    // The fence that is open, and how far in it is written.
-    open := ""
-    indent := 0
-    for i, line in lines {
-      was := open
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if f {
-        mark := f[0][2].text
-        if open == "" {
-          open = mark
-          indent = len(f[0][1].text)
-        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
-      }
-      if was != "" || open != "" {
-        code[string(i)] = true
-        continue
-      }
-      m := text.contains(line, "]:") ? definition.find(line) : undefined
-      if m { defined[label(m[0][1].text)] = true }
+    // `fences` is the page's fenced code, each block as where it starts and
+    // ends: Vale's, as `lines` and the rest are.
+    in_code := func(at) {
+      for f in fences { if at >= f[0] && at < f[1] { return true } }
+      return false
     }
 
-    pos := 0
+    // The labels the page defines, outside its code, and the lines that
+    // define them.
+    defined := {}
+    defining := {}
+    definitions := definition.find(scope, -1)
+    if definitions {
+      for m in definitions {
+        if in_code(m[0].begin) { continue }
+        defined[label(m[1].text)] = true
+        defining[string(m[0].begin)] = true
+      }
+    }
+
     for i, line in lines {
-      at := pos
-      pos += len(line) + 1
-      if code[string(i)] || definition.match(line) || !text.contains(line, "[") { continue }
+      if !text.contains(line, "[") || line_code[i] != 0 { continue }
+      at := line_starts[i]
+      if defining[string(at)] { continue }
       found := bracketed.find(line, -1)
       if !found { continue }
       for m in found {

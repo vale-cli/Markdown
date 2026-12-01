@@ -10,7 +10,6 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "  ") {
-    fence := text.re_compile("^( *)(`{3,}|~{3,})(.*)$")
     quote := text.re_compile("^[ \t]*(>[ \t]?)+")
     item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +)[^ ]")
     rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
@@ -42,25 +41,26 @@ script: |
 
     // The lists that are open, outermost first.
     stack := []
-    open := ""
-    indent := 0
+    fenced := false
     blank := false
-    pos := 0
-    for written in text.split(scope, "\n") {
-      at := pos
-      pos += len(written) + 1
+    for i, written in lines {
+      at := line_starts[i]
       line := written
       q := text.contains(line, ">") ? quote.find(line) : undefined
       if q {
         at += len(q[0][0].text)
         line = line[len(q[0][0].text):]
       }
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if open != "" {
-        if f && f[0][2].text[:1] == open[:1] && len(f[0][2].text) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
+      // `line_code` is Vale's: 1 inside fenced code, 2 on a fence's own line.
+      if line_code[i] == 1 { continue }
+      f := false
+      if line_code[i] == 2 {
+        if fenced {
+          fenced = false
+          continue
         }
-        continue
+        fenced = true
+        f = true
       }
       if text.trim_space(line) == "" {
         blank = true
@@ -95,10 +95,6 @@ script: |
           close(stack[len(stack)-1])
           stack = stack[:len(stack)-1]
         }
-      }
-      if f {
-        open = f[0][2].text
-        indent = len(f[0][1].text)
       }
       blank = false
     }

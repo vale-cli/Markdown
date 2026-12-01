@@ -10,38 +10,25 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "]:") {
-    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
+    // `fences` is the page's fenced code, each block as where it starts and
+    // ends: Vale's, as `lines` and the rest are.
+    in_code := func(at) {
+      for f in fences { if at >= f[0] && at < f[1] { return true } }
+      return false
+    }
+
+    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[([^\\]\\n]+)\\]:[ \t]*(?:<[^>\\n]*>|[^ \t\\n]+)?(?:[ \t]+(?:\"[^\"\\n]*\"?|'[^'\\n]*'?|\\([^)\\n]*\\)?))?[ \t]*$")
     spaces := text.re_compile("\\s+")
     seen := {}
-    // The fence that is open, and how far in it is written: one closes it
-    // that is as long, of the same character, and no further in than code.
-    open := ""
-    indent := 0
-    pos := 0
-    for line in text.split(scope, "\n") {
-      at := pos
-      pos += len(line) + 1
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if f {
-        mark := f[0][2].text
-        if open == "" {
-          open = mark
-          indent = len(f[0][1].text)
-        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
-        continue
+    found := definition.find(scope, -1)
+    if found {
+      for m in found {
+        if in_code(m[0].begin) { continue }
+        name := text.to_lower(spaces.replace(text.trim_space(m[1].text), " "))
+        if name == "//" || text.has_prefix(name, "^") { continue }
+        if seen[name] { matches = append(matches, {begin: m[0].begin, end: m[0].end}) }
+        seen[name] = true
       }
-      if open != "" { continue }
-      m := text.contains(line, "]:") ? definition.find(line) : undefined
-      if !m { continue }
-      name := text.to_lower(spaces.replace(text.trim_space(m[0][1].text), " "))
-      if name == "//" || text.has_prefix(name, "^") { continue }
-      if seen[name] {
-        matches = append(matches, {begin: at, end: at + len(line)})
-      }
-      seen[name] = true
     }
   }
 tests:

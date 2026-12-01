@@ -9,46 +9,48 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "[^") {
-    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[\\^([^\\]\\s]+)\\]:")
+    // `fences` is the page's fenced code, each block as where it starts and
+    // ends: Vale's, as `lines` and the rest are.
+    in_code := func(at) {
+      for f in fences { if at >= f[0] && at < f[1] { return true } }
+      return false
+    }
+
+    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[\\^([^\\]\\s]+)\\]:")
     reference := text.re_compile("\\[\\^([^\\]\\s]+)\\]")
-    span := text.re_compile("`[^`]*`")
-    // The labels in the order they are first referred to, and the
-    // definitions in the order they are written.
-    order := []
-    referred := {}
+    // The definitions in the order they are written, and where each
+    // one's label ends.
     defined := {}
     definitions := []
-    // The fence that is open, and how far in it is written.
-    open := ""
-    indent := 0
-    pos := 0
-    for line in text.split(scope, "\n") {
-      at := pos
-      pos += len(line) + 1
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if f {
-        mark := f[0][2].text
-        if open == "" {
-          open = mark
-          indent = len(f[0][1].text)
-        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
-        continue
-      }
-      if open != "" || !text.contains(line, "[^") { continue }
-      rest := line
-      d := text.contains(line, "]:") ? definition.find(line) : undefined
-      if d {
-        name := d[0][1].text
-        if !defined[name] { definitions = append(definitions, {name: name, begin: at, end: at + len(line)}) }
-        defined[name] = true
-        rest = line[len(d[0][0].text):]
-      }
-      found := reference.find(span.replace(rest, ""), -1)
-      if !found { continue }
+    labels := {}
+    found := definition.find(scope, -1)
+    if found {
       for m in found {
+        if in_code(m[0].begin) { continue }
+        labels[string(m[0].end - 1)] = true
+        name := m[1].text
+        if !defined[name] {
+          end := text.index(scope[m[0].begin:], "\n")
+          definitions = append(definitions, {name: name, begin: m[0].begin, end: end < 0 ? len(scope) : m[0].begin + end})
+        }
+        defined[name] = true
+      }
+    }
+    // The labels in the order they are first referred to: not a
+    // definition's own, and not in code.
+    order := []
+    referred := {}
+    found = reference.find(scope, -1)
+    if found {
+      for m in found {
+        if labels[string(m[0].end)] || in_code(m[0].begin) { continue }
+        start := text.last_index(scope[:m[0].begin], "\n") + 1
+        if text.count(scope[start:m[0].begin], "`") % 2 == 1 {
+          rest := scope[m[0].end:]
+          end := text.index(rest, "\n")
+          if end >= 0 { rest = rest[:end] }
+          if text.contains(rest, "`") { continue }
+        }
         name := m[1].text
         if !referred[name] { order = append(order, name) }
         referred[name] = true

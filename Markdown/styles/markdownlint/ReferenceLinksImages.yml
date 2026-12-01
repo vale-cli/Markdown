@@ -9,8 +9,7 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, "][") {
-    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    definition := text.re_compile("^[ \t>]{0,3}\\[([^\\]]+)\\]:[ \t]*(?:<[^>]*>|[^ \t]+)?(?:[ \t]+(?:\"[^\"]*\"?|'[^']*'?|\\([^)]*\\)?))?[ \t]*$")
+    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[([^\\]\\n]+)\\]:[ \t]*(?:<[^>\\n]*>|[^ \t\\n]+)?(?:[ \t]+(?:\"[^\"\\n]*\"?|'[^'\\n]*'?|\\([^)\\n]*\\)?))?[ \t]*$")
     // `[text][label]`, and `[label][]`.
     full := text.re_compile("\\]\\[((?:[^\\]\\n]|\\n[ \t>]*[^\\]\\s>])+)\\]")
     collapsed := text.re_compile("\\[((?:[^\\[\\]\\n]|\\n[ \t>]*[^\\[\\]\\s>])+)\\]\\[\\]")
@@ -18,34 +17,18 @@ script: |
     inside := text.re_compile("\\]\\([^)\\s]*$")
     label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
 
-    // The labels the page defines, and where its code is.
+    // `fences` is the page's fenced code, each block as where it starts and
+    // ends: Vale's, as `lines` and the rest are.
+    in_code := func(at) {
+      for f in fences { if at >= f[0] && at < f[1] { return true } }
+      return false
+    }
+
+    // The labels the page defines, outside its code.
     defined := {}
-    code := []
-    // The fence that is open, and how far in it is written: one closes it
-    // that is as long, of the same character, and no further in than code.
-    open := ""
-    indent := 0
-    pos := 0
-    for line in text.split(scope, "\n") {
-      at := pos
-      pos += len(line) + 1
-      was := open
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if f {
-        mark := f[0][2].text
-        if open == "" {
-          open = mark
-          indent = len(f[0][1].text)
-        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
-      }
-      if was != "" || open != "" {
-        code = append(code, [at, pos])
-        continue
-      }
-      m := text.contains(line, "]:") ? definition.find(line) : undefined
-      if m { defined[label(m[0][1].text)] = true }
+    definitions := definition.find(scope, -1)
+    if definitions {
+      for m in definitions { if !in_code(m[0].begin) { defined[label(m[1].text)] = true } }
     }
 
     reported := {}
@@ -61,9 +44,7 @@ script: |
         // brackets.
         start := text.last_index(scope[:at], "\n") + 1
         if text.count(scope[start:at], "`") % 2 == 1 || inside.match(scope[start:at]) { continue }
-        fenced := false
-        for c in code { if at >= c[0] && at < c[1] { fenced = true } }
-        if fenced { continue }
+        if in_code(at) { continue }
         if n == 0 {
           // Back to the bracket that opens the link's text.
           depth := 0

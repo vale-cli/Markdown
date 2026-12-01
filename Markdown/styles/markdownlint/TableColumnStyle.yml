@@ -11,20 +11,11 @@ script: |
   // from where the pipes are, with nothing read a character at a time.
   plain := func() {
     if text.contains(scope, "\\") || text.contains(scope, ">") || text.contains(scope, "\t") { return false }
-    first := ""
-    for line in text.split(scope, "\n") {
-      at := ""
-      from := 0
-      for true {
-        i := text.index(line[from:], "|")
-        if i < 0 { break }
-        from += i + 1
-        at += string(from) + " "
-      }
-      // A character of more than one byte is not where it seems to be.
-      if len(text.split(line, "")) != len(line) { return false }
-      if first == "" { first = at } else if at != first { return false }
-    }
+    // A character of more than one byte is not where it seems to be.
+    if text.re_match("[^\\x00-\\x7F]", scope) { return false }
+    // Every row the same, once all but its pipes look alike.
+    shape := text.split(text.re_replace("[^|\n]", scope, "x"), "\n")
+    for row in shape { if row != shape[0] { return false } }
     return true
   }
   done := style == "any" && plain()

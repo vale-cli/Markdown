@@ -10,34 +10,15 @@ script: |
   text := import("text")
   matches := []
   if text.contains(scope, " \n") || text.contains(scope, "\t\n") {
-    fence := text.re_compile("^([ \t>]*)(`{3,}|~{3,})(.*)$")
-    // The fence that is open, and how far in it is written: one closes it
-    // that is as long, of the same character, and no further in than code.
-    open := ""
-    indent := 0
-    pos := 0
-    for line in text.split(scope, "\n") {
-      at := pos
-      pos += len(line) + 1
-      was := open
-      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
-      if f {
-        mark := f[0][2].text
-        if open == "" {
-          open = mark
-          indent = len(f[0][1].text)
-        } else if mark[:1] == open[:1] && len(mark) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
-          open = ""
-        }
-      }
-      // A fence's own line opens or closes it.
-      opens := was != open
-      inside := was != "" && !opens
+    // `lines` is the page's lines, `line_starts` where each starts, and
+    // `line_code` 1 for a line inside fenced code and 2 for a fence's own.
+    for i, line in lines {
+      if line_code[i] == 1 { continue }
       trailing := len(line) - len(text.trim_right(line, " \t"))
-      if trailing == 0 || trailing == 2 || inside { continue }
+      if trailing == 0 || trailing == 2 { continue }
       // A fence's own line, or a line of nothing but a quotation's `>`.
-      if opens || text.trim(line, " \t>") == "" {
-        matches = append(matches, {begin: at, end: at + len(line)})
+      if line_code[i] == 2 || text.trim(line, " \t>") == "" {
+        matches = append(matches, {begin: line_starts[i], end: line_starts[i] + len(line)})
       }
     }
   }
