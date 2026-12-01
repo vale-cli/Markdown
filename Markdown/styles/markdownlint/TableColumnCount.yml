@@ -1,25 +1,11 @@
-extends: script
+extends: metric
 message: "This row doesn't have as many cells as the table's header."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md056.md
 level: warning
 scope: 'raw & doc(table)'
-script: |
-  text := import("text")
-  matches := []
-  cells := func(row) {
-    if text.contains(row, "\\|") { row = text.replace(row, "\\|", "", -1) }
-    row = text.trim_space(row)
-    row = text.trim_prefix(text.trim_suffix(row, "|"), "|")
-    return text.count(row, "|") + 1
-  }
-  want := 0
-  pos := 0
-  for i, row in text.split(scope, "\n") {
-    if i == 0 { want = cells(row) } else if i != 1 && cells(row) != want {
-      matches = append(matches, {begin: pos, end: pos + len(row)})
-    }
-    pos += len(row) + 1
-  }
+# Asked of each row under the one that rules off the header: `row` is
+# which line of the table it is, and `cells` how many cells it has.
+formula: row > 2 && cells != header_cells
 tests:
   - name: fires
     input: "| a | b |\n|---|---|\n| 1 |\n| 1 | 2 | 3 |\nno pipe\n"

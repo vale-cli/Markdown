@@ -1,0 +1,18 @@
+extends: metric
+message: "Take out the blank line above this item, as the rest of its list has none."
+link: https://rumdl.dev/md076/
+level: warning
+# ListItemSpacing's other half: a blank line above an item, in a list most
+# of whose items have none. rumdl reports the blank line, and this the
+# item under it.
+scope: 'raw & doc(li::first-line)'
+formula: list_item > 1 && blank_before > 0 && list_split == 0 && list_loose <= list_tight
+tests:
+  - name: fires
+    input: "- a\n- b\n\n- c\n"
+    want: |
+      4:1:rumdl.ListItemSpacingBlank:Take out the blank line above this item, as the rest of its list has none.
+
+  - name: clean
+    input: "- a\n\n- b\n\n- c\n\nText.\n\n- a\n- b\n  - nested\n\n  - nested\n- c\n"
+    want: ""

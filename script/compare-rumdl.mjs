@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { RUMDL } from "./rules.mjs";
+import { OFFSET, RUMDL } from "./rules.mjs";
 
 const styles = join(dirname(fileURLToPath(import.meta.url)), "..", "Markdown", "styles", "rumdl");
 const dir = mkdtempSync(join(tmpdir(), "rumdl-"));
@@ -40,7 +40,7 @@ for (const file of readdirSync(styles).sort()) {
 
   for (const test of parse(readFileSync(join(styles, file), "utf8")).tests ?? []) {
     cases++;
-    const theirs = rumdl(rule.md, test.input);
+    const theirs = rumdl(rule.md, test.input).map((n) => n + (OFFSET[name] ?? 0));
     const ours = (test.want ?? "").split("\n").filter(Boolean).map((line) => Number(line.split(":")[0]));
     const same = shared ? ours.every((n) => theirs.includes(n)) && (ours.length > 0 || test.name !== "fires") : sorted(ours) === sorted(theirs);
     if (!same) {

@@ -107,6 +107,8 @@ export const RULES = {
 export const OFFSET = {
   NoBlanksBlockquote: 1,
   NoMultipleBlanksAtEnd: -1,
+  // rumdl reports the blank line, and the style the item under it.
+  ListItemSpacingBlank: 1,
 };
 
 // The rumdl style: the rumdl rule each one stands for. Two rules share
@@ -125,6 +127,7 @@ export const RUMDL = {
   BlankLineAfterFrontmatter: { md: "MD071" },
   OrphanedTableRows: { md: "MD075" },
   ListItemSpacing: { md: "MD076" },
+  ListItemSpacingBlank: { md: "MD076" },
   ListContinuationIndent: { md: "MD077" },
   NoEmptySections: { md: "MD082", off: true },
   ParagraphContinuationIndent: { md: "MD085", off: true },

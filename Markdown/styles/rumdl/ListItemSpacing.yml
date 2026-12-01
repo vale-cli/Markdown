@@ -1,104 +1,21 @@
-extends: script
-message: "Space this list's items the way the rest of the list does."
+extends: metric
+message: "Put a blank line above this item, as the rest of its list has."
 link: https://rumdl.dev/md076/
 level: warning
-# A list's items have a blank line between them or they don't. The list
-# is held to what most of its items do, and to none where they are even;
-# an item with a second paragraph makes it a list with blank lines. A
-# missing blank line is reported at the item, and one too many where it
-# is.
-scope: raw
-script: |
-  text := import("text")
-  matches := []
-  if text.contains(scope, "\n") {
-    quote := text.re_compile("^[ \t]*(>[ \t]?)+")
-    item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +|$)")
-    rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
-    report := func(i) {
-      n := len(lines[i])
-      if n == 0 { n = 1 }
-      matches = append(matches, {begin: line_starts[i], end: line_starts[i] + n})
-    }
-    // A list that has ended: what its gaps should have been.
-    close := func(list) {
-      loose := 0
-      for g in list.gaps { if g.loose { loose++ } }
-      want := list.forced || loose * 2 > len(list.gaps)
-      for g in list.gaps {
-        if g.loose && !want { report(g.blank) }
-        if !g.loose && want { report(g.item) }
-      }
-    }
-
-    // The lists that are open, outermost first.
-    stack := []
-    fenced := false
-    // The first of the blank lines just above this one, if there are any.
-    blank := -1
-    for i, written in lines {
-      line := text.replace(written, "\t", "    ", -1)
-      q := text.contains(line, ">") ? quote.find(line) : undefined
-      if q { line = line[len(q[0][0].text):] }
-      // `line_code` is Vale's: 1 inside fenced code, 2 on a fence's own line.
-      if line_code[i] == 1 { continue }
-      f := false
-      if line_code[i] == 2 {
-        if fenced {
-          fenced = false
-          continue
-        }
-        fenced = true
-        f = true
-      }
-      if text.trim_space(line) == "" {
-        if blank < 0 { blank = i }
-        continue
-      }
-      n := len(line) - len(text.trim_left(line, " "))
-      // Only a line that opens with a marker's first character is asked.
-      m := text.contains("-*+0123456789", line[n:n+1]) ? item.find(line) : undefined
-      if m && !rule.match(line) {
-        mark := m[0][2].text
-        kind := mark[len(mark)-1:]
-        for len(stack) > 0 && n < stack[len(stack)-1].indent {
-          close(stack[len(stack)-1])
-          stack = stack[:len(stack)-1]
-        }
-        content := n + len(mark) + len(m[0][3].text)
-        if len(m[0][3].text) > 4 || len(m[0][3].text) == 0 { content = n + len(mark) + 1 }
-        list := {indent: n, kind: kind, content: content, gaps: [], forced: false}
-        if len(stack) > 0 && n < stack[len(stack)-1].content {
-          top := stack[len(stack)-1]
-          if top.kind == kind {
-            top.gaps = append(top.gaps, {loose: blank >= 0, item: i, blank: blank})
-            top.content = content
-          } else {
-            close(top)
-            stack[len(stack)-1] = list
-          }
-        } else {
-          if len(stack) > 0 && blank >= 0 { stack[len(stack)-1].forced = true }
-          stack = append(stack, list)
-        }
-      } else if blank >= 0 || f || text.has_prefix(text.trim_left(line, " "), "#") {
-        for len(stack) > 0 && n < stack[len(stack)-1].content {
-          close(stack[len(stack)-1])
-          stack = stack[:len(stack)-1]
-        }
-        if len(stack) > 0 && blank >= 0 { stack[len(stack)-1].forced = true }
-      }
-      blank = -1
-    }
-    for list in stack { close(list) }
-  }
+# A list's items have a blank line between them or they don't, and the
+# list is held to what most of its items do: `list_loose` is how many of
+# them have a blank line above, and `list_tight` how many have none. An
+# item that holds a second paragraph (`list_split`) makes it a list with
+# blank lines. Where the two are even it is one without, and
+# ListItemSpacingBlank reports the blank lines.
+scope: 'raw & doc(li::first-line)'
+formula: list_item > 1 && blank_before == 0 && list_loose > list_tight || list_item > 1 && blank_before == 0 && list_split > 0
 tests:
   - name: fires
-    input: "- a\n- b\n\n- c\n\nText.\n\n1. one\n\n2. two\n\n3. three\n4. four\n\nText.\n\n- a\n\n  More of it.\n- b\n"
+    input: "1. one\n\n2. two\n\n3. three\n4. four\n\nText.\n\n- a\n\n  More of it.\n- b\n"
     want: |
-      3:1:rumdl.ListItemSpacing:Space this list's items the way the rest of the list does.
-      13:1:rumdl.ListItemSpacing:Space this list's items the way the rest of the list does.
-      20:1:rumdl.ListItemSpacing:Space this list's items the way the rest of the list does.
+      6:1:rumdl.ListItemSpacing:Put a blank line above this item, as the rest of its list has.
+      13:1:rumdl.ListItemSpacing:Put a blank line above this item, as the rest of its list has.
 
   - name: clean
     input: "- a\n- b\n  - nested\n\n  - nested\n- c\n\nText.\n\n- a\n\n- b\n\n```\n- c\n- d\n\n- e\n```\n\n* one\n* two\n\n- three\n- four\n"

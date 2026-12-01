@@ -43,7 +43,7 @@ can be set to check in more than one way, it is several rules here:
 - `MD054` reports nothing until a way of writing a link is ruled out, so
   each of its options is a rule that is off: `LinkImageStyleNoInline` is
   `inline: false`.
-- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TablePipeStyle`
+- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnStyle`, `TablePipeStyle`
   are `script` rules; the rest are `existence`, `metric`, `consistency`,
   `occurrence`, `conditional`, and `substitution`.
 
@@ -123,7 +123,7 @@ holds the ones here so far, named the same way, so it is used beside the
 | `MD070` | `nested-code-fence` | `NestedCodeFence` (off) |
 | `MD071` | `blank-line-after-frontmatter` | `BlankLineAfterFrontmatter` |
 | `MD075` | `orphaned-table-rows` | `OrphanedTableRows` |
-| `MD076` | `list-item-spacing` | `ListItemSpacing` |
+| `MD076` | `list-item-spacing` | `ListItemSpacing`, `ListItemSpacingBlank` |
 | `MD077` | `list-continuation-indent` | `ListContinuationIndent` |
 | `MD082` | `no-empty-sections` | `NoEmptySections` (off) |
 | `MD085` | `paragraph-continuation-indent` | `ParagraphContinuationIndent` (off) |
@@ -202,6 +202,9 @@ It reads your `.vale.ini` to name only the rules you run, and leaves a
 comment about a rule you don't run as it is.
 
 ## Differences from markdownlint
+
+`rumdl.ListItemSpacingBlank` reports the item under a blank line that
+shouldn't be there, where `rumdl` reports the blank line.
 
 - Three rules report the same finding one line away. `NoBlanksBlockquote`
   reports the second quotation, where `markdownlint` reports the blank line
