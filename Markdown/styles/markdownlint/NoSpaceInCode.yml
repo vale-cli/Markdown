@@ -17,9 +17,12 @@ script: |
     table := len(rows) > 1 && text.contains(rows[1], "|") && text.re_match("^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$", rows[1])
     i := 0
     for i < n {
+      // On to the next backtick, or the next escape.
+      next := text.index_any(scope[i:], "`\\")
+      if next < 0 { break }
+      i += next
       c := scope[i:i+1]
       if c == "\\" { i += 2; continue }
-      if c != "`" { i++; continue }
       // A span opens with a run of backticks and closes with the next
       // run as long.
       j := i
@@ -28,7 +31,10 @@ script: |
       shut := -1
       k := j
       for k < n {
-        if table && (scope[k:k+1] == "\n" || scope[k:k+1] == "|" && scope[k-1:k] != "\\") { break }
+        next := text.index_any(scope[k:], table ? "`|\n" : "`")
+        if next < 0 { break }
+        k += next
+        if scope[k:k+1] == "\n" || scope[k:k+1] == "|" && scope[k-1:k] != "\\" { break }
         if scope[k:k+1] != "`" { k++; continue }
         m := k
         for m < n && scope[m:m+1] == "`" { m++ }
