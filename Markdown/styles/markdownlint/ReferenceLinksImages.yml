@@ -30,7 +30,7 @@ script: |
       at := pos
       pos += len(line) + 1
       was := open
-      f := fence.find(line)
+      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
       if f {
         mark := f[0][2].text
         if open == "" {
@@ -44,7 +44,7 @@ script: |
         code = append(code, [at, pos])
         continue
       }
-      m := definition.find(line)
+      m := text.contains(line, "]:") ? definition.find(line) : undefined
       if m { defined[label(m[0][1].text)] = true }
     }
 

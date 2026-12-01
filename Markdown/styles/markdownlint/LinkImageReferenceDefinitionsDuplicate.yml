@@ -22,7 +22,7 @@ script: |
     for line in text.split(scope, "\n") {
       at := pos
       pos += len(line) + 1
-      f := fence.find(line)
+      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
       if f {
         mark := f[0][2].text
         if open == "" {
@@ -34,7 +34,7 @@ script: |
         continue
       }
       if open != "" { continue }
-      m := definition.find(line)
+      m := text.contains(line, "]:") ? definition.find(line) : undefined
       if !m { continue }
       name := text.to_lower(spaces.replace(text.trim_space(m[0][1].text), " "))
       if name == "//" || text.has_prefix(name, "^") { continue }

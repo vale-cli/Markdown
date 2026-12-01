@@ -38,7 +38,7 @@ script: |
     i := 0
     for i < n {
       line := lines[i]
-      f := fence.find(line)
+      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
       if f {
         mark := f[0][2].text
         if open == "" {

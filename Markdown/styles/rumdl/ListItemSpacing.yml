@@ -47,9 +47,9 @@ script: |
     blank := -1
     for i, written in lines {
       line := text.replace(written, "\t", "    ", -1)
-      q := quote.find(line)
+      q := text.contains(line, ">") ? quote.find(line) : undefined
       if q { line = line[len(q[0][0].text):] }
-      f := fence.find(line)
+      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
       if open != "" {
         if f && f[0][2].text[:1] == open[:1] && len(f[0][2].text) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
           open = ""
@@ -61,7 +61,8 @@ script: |
         continue
       }
       n := len(line) - len(text.trim_left(line, " "))
-      m := item.find(line)
+      // Only a line that opens with a marker's first character is asked.
+      m := text.contains("-*+0123456789", line[n:n+1]) ? item.find(line) : undefined
       if m && !rule.match(line) {
         mark := m[0][2].text
         kind := mark[len(mark)-1:]

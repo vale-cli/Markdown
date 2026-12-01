@@ -21,7 +21,7 @@ script: |
     for i, line in lines {
       at := pos
       pos += len(line) + 1
-      f := fence.find(line)
+      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
       if f {
         mark := f[0][2].text
         if open == "" {

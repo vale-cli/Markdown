@@ -37,7 +37,7 @@ script: |
         if c == '\t' { n += 4 - n % 4 } else { n++ }
       }
       line := text.repeat(" ", n) + rest
-      f := fence.find(line)
+      f := text.contains(line, "```") || text.contains(line, "~~~") ? fence.find(line) : undefined
       if open != "" {
         if f && f[0][2].text[:1] == open[:1] && len(f[0][2].text) >= len(open) && text.trim_space(f[0][3].text) == "" && len(f[0][1].text) < indent + 4 {
           open = ""
@@ -59,7 +59,8 @@ script: |
       top := len(stack) > 0 ? stack[len(stack)-1] : undefined
       // A quotation that is not inside an item, and all it holds.
       if text.has_prefix(rest, ">") && (!top || n <= top.indent) { continue }
-      m := item.find(line)
+      // Only a line that opens with a marker's first character is asked.
+      m := text.contains("-*+0123456789", rest[:1]) ? item.find(line) : undefined
       if m && !rule.match(line) {
         for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
         mark := m[0][2].text
