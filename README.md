@@ -43,7 +43,7 @@ can be set to check in more than one way, it is several rules here:
 - `MD054` reports nothing until a way of writing a link is ruled out, so
   each of its options is a rule that is off: `LinkImageStyleNoInline` is
   `inline: false`.
-- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TableColumnStyleAligned`, `TableColumnStyleCompact`, `TableColumnStyleTight`, `TablePipeStyle`
+- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoSpaceInCode`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnCount`, `TableColumnStyle`, `TablePipeStyle`
   are `script` rules; the rest are `existence`, `metric`, `consistency`,
   `occurrence`, `conditional`, and `substitution`.
 
@@ -156,7 +156,7 @@ A number is set with a bracket key:
 | `MD013` `code_block_line_length` | `markdownlint.LineLengthCode[max] = 120` |
 | `MD013` `heading_line_length` | `markdownlint.LineLengthHeading[max] = 100` |
 | `MD013` `code_blocks`, `tables`, `headings` | `markdownlint.LineLengthCode = NO`, and so on |
-| `MD013` `line_length`, for tables | `markdownlint.LineLengthTable[max] = 100`, and `markdownlint.LineLengthTableLabel = NO`: a script takes no number, and holds a row with `[text]` in it to 80 |
+| `MD013` `line_length`, for tables | `markdownlint.LineLengthTable[max] = 100` and `markdownlint.LineLengthTableLabel[limit] = 100` |
 | `MD022` `lines_above`, `lines_below` | `markdownlint.BlanksAroundHeadingsAbove[min] = 2` |
 | `MD027` `list_items` | `markdownlint.NoMultipleSpaceBlockquoteList = NO` |
 
@@ -233,6 +233,10 @@ and options that `script/rules.mjs` names for each, and fails when the two
 report different lines. `script/compare-rumdl.mjs` does the same for the
 `rumdl` style, with the `rumdl` on your `PATH`. A new rule needs an entry in
 `script/rules.mjs`.
+
+A `script` rule's `params` are values its script reads by name: one script
+serves each way of a rule, and a rule that extends it sets its own with
+`params+`, as `TableColumnStyleAligned` does.
 
 A rule that should pass over inline code says so in its scope, with
 `& ~code`: what it finds inside a code span is left out.

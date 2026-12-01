@@ -3,10 +3,14 @@ message: "Line up this row's pipes with the header's, or space every pipe the sa
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md060.md
 level: warning
 scope: 'raw & doc(table)'
+# `style` is the way a table is held to: `any`, for whichever of the three
+# it is nearest, or `aligned`, `compact` or `tight`, which are the rules
+# that extend this one.
+params:
+  style: any
 script: |
   text := import("text")
   matches := []
-  style := "any"
   // Most tables are plain text with every pipe under the header's: told
   // from where the pipes are, with nothing read a character at a time.
   plain := func() {

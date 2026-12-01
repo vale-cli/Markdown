@@ -2,15 +2,16 @@ extends: script
 message: "Shorten this row: it runs past the limit."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
 level: warning
-# What LineLengthTable passes and shouldn't: a row past 80 with `[text]`
-# in it that no definition makes a link. A script takes no number, so
-# switch this off where LineLengthTable's limit is not 80.
+# What LineLengthTable passes and shouldn't: a row past the limit with
+# `[text]` in it that no definition makes a link. Its limit is set as
+# LineLengthTable's is: `LineLengthTableLabel[limit] = 100`.
+params:
+  limit: 80
 scope: raw
 script: |
   text := import("text")
   matches := []
   if text.contains(scope, "|") && text.contains(scope, "[") {
-    limit := 80
     // `fences` is the page's fenced code, each block as where it starts and
     // ends: Vale's.
     in_code := func(at) {
