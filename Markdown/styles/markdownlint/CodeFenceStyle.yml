@@ -3,12 +3,13 @@ message: "Fence code one way on a page: with backticks, or tildes."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md048.md
 level: warning
 nonword: true
-# The way a page writes it first is the one it keeps.
-first: true
 # Backticks or tildes for a fence, whichever the page uses first.
 scope: 'raw & doc(pre)'
-either:
-  '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*`{3,}': '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*~{3,}'
+# The page keeps the one it uses first, unless `prefer` names one:
+# `markdownlint.CodeFenceStyle[prefer] = tilde`.
+options:
+  backtick: '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*`{3,}'
+  tilde: '\A[ \t>]*(?:[-*+][ \t]+|\d+[.)][ \t]+)*~{3,}'
 tests:
   - name: fires
     input: "```sh\nls\n```\n\n~~~sh\npwd\n~~~\n\n```sh\nid\n```\n"
@@ -17,4 +18,30 @@ tests:
 
   - name: clean
     input: "```sh\nls\n```\n\n```sh\npwd\n```\n"
+    want: ""
+
+  - name: fires, held to backtick
+    params:
+      prefer: backtick
+    input: "~~~sh\nls\n~~~\n"
+    want: |
+      1:1:markdownlint.CodeFenceStyle:Fence code one way on a page: with backticks, or tildes.
+
+  - name: clean, held to backtick
+    params:
+      prefer: backtick
+    input: "```sh\nls\n```\n"
+    want: ""
+
+  - name: fires, held to tilde
+    params:
+      prefer: tilde
+    input: "```sh\nls\n```\n"
+    want: |
+      1:1:markdownlint.CodeFenceStyle:Fence code one way on a page: with backticks, or tildes.
+
+  - name: clean, held to tilde
+    params:
+      prefer: tilde
+    input: "~~~sh\nls\n~~~\n"
     want: ""

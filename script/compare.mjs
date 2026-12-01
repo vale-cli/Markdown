@@ -20,11 +20,14 @@ for (const file of readdirSync(styles).sort()) {
     failed++;
     continue;
   }
-  const config = { default: true, [rule.md]: rule.options ?? true };
   const offset = OFFSET[name] ?? 0;
 
   for (const test of parse(readFileSync(join(styles, file), "utf8")).tests ?? []) {
     cases++;
+    // A case that holds the rule to one way holds markdownlint to it too:
+    // an option here has the name of the `style` it stands for.
+    const options = test.params?.prefer ? { style: test.params.prefer } : rule.options;
+    const config = { default: true, [rule.md]: options ?? true };
     const theirs = lint({ strings: { page: test.input }, config })
       .page.filter((e) => e.ruleNames[0] === rule.md)
       .map((e) => e.lineNumber + offset);

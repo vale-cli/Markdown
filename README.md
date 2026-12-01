@@ -29,9 +29,11 @@ Each rule of the `markdownlint` style is named for the alias `markdownlint` give
 is `markdownlint.NoHardTabs`. Where one rule checks more than one thing, or
 can be set to check in more than one way, it is several rules here:
 
-- A rule with a `style` option is one rule for its default, which is on,
-  and one for each other value, which is off. `MD004` is `UlStyle`,
-  `UlStyleAsterisk`, `UlStyleDash`, and `UlStylePlus`.
+- A rule with a `style` option keeps what a page uses first, and is held
+  to one value with `prefer`: `markdownlint.UlStyle[prefer] = dash`. So for
+  `CodeBlockStyle`, `CodeFenceStyle`, `EmphasisStyle`, `StrongStyle`, and
+  `UlStyle`. For `HeadingStyle`, `HrStyle`, `OlPrefix`, and
+  `TableColumnStyle` each other value is a rule of its own, which is off.
 - `HeadingIncrementFrontMatter` and `SingleTitleFrontMatter` are on only for
   a page whose front matter gives it a title, which the package's
   configuration decides.
@@ -51,7 +53,7 @@ can be set to check in more than one way, it is several rules here:
 | ------------------- | ----- | ----- |
 | `MD001` | `heading-increment` | `HeadingIncrement`, `HeadingIncrementFrontMatter` (off) |
 | `MD003` | `heading-style` | `HeadingStyle`, `HeadingStyleAtx` (off), `HeadingStyleAtxClosed` (off), `HeadingStyleSetext` (off) |
-| `MD004` | `ul-style` | `UlStyle`, `UlStyleAsterisk` (off), `UlStyleDash` (off), `UlStylePlus` (off) |
+| `MD004` | `ul-style` | `UlStyle` |
 | `MD005` | `list-indent` | `ListIndent` |
 | `MD007` | `ul-indent` | `UlIndent`, `UlIndentSameLine` |
 | `MD009` | `no-trailing-spaces` | `NoTrailingSpaces`, `NoTrailingSpacesBlank` |
@@ -87,11 +89,11 @@ can be set to check in more than one way, it is several rules here:
 | `MD042` | `no-empty-links` | `NoEmptyLinks` |
 | `MD044` | `proper-names` | `ProperNames` (off) |
 | `MD045` | `no-alt-text` | `NoAltText` |
-| `MD046` | `code-block-style` | `CodeBlockStyle`, `CodeBlockStyleFenced` (off), `CodeBlockStyleIndented` (off) |
+| `MD046` | `code-block-style` | `CodeBlockStyle` |
 | `MD047` | `single-trailing-newline` | `SingleTrailingNewline` |
-| `MD048` | `code-fence-style` | `CodeFenceStyle`, `CodeFenceStyleBacktick` (off), `CodeFenceStyleTilde` (off) |
-| `MD049` | `emphasis-style` | `EmphasisStyle`, `EmphasisStyleAsterisk` (off), `EmphasisStyleUnderscore` (off) |
-| `MD050` | `strong-style` | `StrongStyle`, `StrongStyleAsterisk` (off), `StrongStyleUnderscore` (off) |
+| `MD048` | `code-fence-style` | `CodeFenceStyle` |
+| `MD049` | `emphasis-style` | `EmphasisStyle` |
+| `MD050` | `strong-style` | `StrongStyle` |
 | `MD051` | `link-fragments` | `LinkFragments` |
 | `MD052` | `reference-links-images` | `ReferenceLinksImages` |
 | `MD053` | `link-image-reference-definitions` | `LinkImageReferenceDefinitions`, `LinkImageReferenceDefinitionsDuplicate` |
@@ -160,12 +162,23 @@ A number is set with a bracket key:
 | `MD022` `lines_above`, `lines_below` | `markdownlint.BlanksAroundHeadingsAbove[min] = 2` |
 | `MD027` `list_items` | `markdownlint.NoMultipleSpaceBlockquoteList = NO` |
 
-A `style` is chosen by switching the default off and the one you want on:
+A `style` is chosen with `prefer`, by the name `markdownlint` gives it:
+
+| `markdownlint` option | Setting |
+| --------------------- | ------- |
+| `MD004` `style` | `markdownlint.UlStyle[prefer] = dash`, `asterisk`, or `plus` |
+| `MD046` `style` | `markdownlint.CodeBlockStyle[prefer] = fenced`, or `indented` |
+| `MD048` `style` | `markdownlint.CodeFenceStyle[prefer] = backtick`, or `tilde` |
+| `MD049` `style` | `markdownlint.EmphasisStyle[prefer] = asterisk`, or `underscore` |
+| `MD050` `style` | `markdownlint.StrongStyle[prefer] = asterisk`, or `underscore` |
+
+For the rest, and for an option that is not a `style`, the default is
+switched off and the one you want on:
 
 ```ini
-# MD004, ul-style: dash
-markdownlint.UlStyle = NO
-markdownlint.UlStyleDash = YES
+# MD003, heading-style: atx
+markdownlint.HeadingStyle = NO
+markdownlint.HeadingStyleAtx = YES
 
 # MD024, no-duplicate-heading: siblings_only
 markdownlint.NoDuplicateHeading = NO

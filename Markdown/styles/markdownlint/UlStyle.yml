@@ -3,14 +3,14 @@ message: "Use one marker for lists on a page."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md004.md
 level: warning
 nonword: true
-# The way a page writes it first is the one it keeps.
-first: true
 # One marker for lists on a page, whichever it uses first.
 scope: 'raw & doc(ul) & ~doc(pre)'
-either:
-  '^[ \t>]*-(?=[ \t])': '^[ \t>]*\*(?=[ \t])'
-  '^[ \t>]*\+(?=[ \t])': '^[ \t>]*[-](?=[ \t])'
-  '^[ \t>]*[*](?=[ \t])': '^[ \t>]*[+](?=[ \t])'
+# The page keeps the one it uses first, unless `prefer` names one:
+# `markdownlint.UlStyle[prefer] = plus`.
+options:
+  dash: '^[ \t>]*-(?=[ \t])'
+  asterisk: '^[ \t>]*\*(?=[ \t])'
+  plus: '^[ \t>]*\+(?=[ \t])'
 tests:
   - name: fires
     input: "- a\n- b\n\nText.\n\n* c\n\nText.\n\n- d\n  * nested star\n  - nested dash\n"
@@ -20,4 +20,43 @@ tests:
 
   - name: clean
     input: "- one\n\nText.\n\n- two\n"
+    want: ""
+
+  - name: fires, held to dash
+    params:
+      prefer: dash
+    input: "* one\n"
+    want: |
+      1:1:markdownlint.UlStyle:Use one marker for lists on a page.
+
+  - name: clean, held to dash
+    params:
+      prefer: dash
+    input: "- one\n"
+    want: ""
+
+  - name: fires, held to asterisk
+    params:
+      prefer: asterisk
+    input: "- one\n"
+    want: |
+      1:1:markdownlint.UlStyle:Use one marker for lists on a page.
+
+  - name: clean, held to asterisk
+    params:
+      prefer: asterisk
+    input: "* one\n"
+    want: ""
+
+  - name: fires, held to plus
+    params:
+      prefer: plus
+    input: "- one\n"
+    want: |
+      1:1:markdownlint.UlStyle:Use one marker for lists on a page.
+
+  - name: clean, held to plus
+    params:
+      prefer: plus
+    input: "+ one\n"
     want: ""
