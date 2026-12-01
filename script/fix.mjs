@@ -62,8 +62,10 @@ const rules = [...read("markdownlint", RULES), ...read("rumdl", RUMDL)];
 // A page fixed by markdownlint, with one rule.
 function markdownlint(md, options, text) {
   for (let pass = 0; pass < 10; pass++) {
-    const config = { default: false, [md]: options ?? true };
-    const errors = lint({ strings: { page: text }, config, noInlineConfig: true }).page;
+    // With every rule on, and this one's findings kept: a rule that reads
+    // the page's definitions reports nothing when it is on alone.
+    const config = { default: true, [md]: options ?? true };
+    const errors = lint({ strings: { page: text }, config, noInlineConfig: true }).page.filter((e) => e.ruleNames[0] === md);
     const fixed = applyFixes(text, errors);
     if (fixed === text) break;
     text = fixed;
