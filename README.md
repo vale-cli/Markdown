@@ -202,8 +202,9 @@ swap:
 
 ## Fixes
 
-A rule with a fix is applied with Vale's own command, and nothing is
-written where two fixes disagree:
+A rule with a fix is applied with Vale's own command. It lints the page
+again after each pass, until nothing changes, and takes back a fix that
+leaves another rule something new to report:
 
 ```console
 $ vale fix --apply docs
