@@ -1,0 +1,104 @@
+extends: script
+message: "This isn't the heading the page's outline calls for here."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md043.md
+level: warning
+# A page's headings, held to an outline. The outline is a project's own,
+# so the rule is off until it is given one, its headings as they are
+# written and a `;` between them:
+#
+#   markdownlint.RequiredHeadings[headings] = # Title; ## Usage; *; ## License
+#
+# `*` is any headings or none, `+` one or more, and `?` exactly one. Case
+# counts when `match_case` is `true`. A page that stops short of the
+# outline is reported at its end.
+params:
+  headings: ""
+  match_case: "false"
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  want := []
+  for h in text.split(text.trim(headings, "\""), ";") {
+    if text.trim_space(h) != "" { want = append(want, text.trim_space(h)) }
+  }
+  if len(want) > 0 {
+    fold := func(s) { return string(match_case) == "true" ? s : text.to_lower(s) }
+    i := 0
+    next := func() { i++; return i <= len(want) ? want[i-1] : "[None]" }
+    open := false
+    failed := false
+    found := false
+    for b in blocks {
+      if failed || b.heading_level == 0 { continue }
+      found = true
+      // The heading as an outline writes it, whichever way the page does.
+      written := text.trim_space(scope[b.begin:b.end])
+      if text.has_prefix(written, "#") {
+        written = text.re_replace("^#+[ \t]*|[ \t]+#+[ \t]*$", written, "")
+      } else {
+        rows := text.split(written, "\n")
+        written = text.join(rows[:len(rows)-1], " ")
+      }
+      actual := fold(text.repeat("#", b.heading_level) + " " + text.trim_space(written))
+      expected := next()
+      if expected == "*" {
+        if fold(next()) != actual { open = true; i-- }
+      } else if expected == "+" {
+        open = true
+      } else if expected == "?" {
+        // Any one heading.
+      } else if fold(expected) == actual {
+        open = false
+      } else if open {
+        i--
+      } else {
+        failed = true
+        matches = append(matches, {begin: b.begin, end: b.begin + 1})
+      }
+    }
+    left := len(want) - i
+    stars := true
+    for h in want { if h != "*" { stars = false } }
+    if !failed && (left > 1 || (left == 1 && want[i] != "*")) && (found || !stars) {
+      matches = append(matches, {line: len(lines) - 1})
+    }
+  }
+tests:
+  - name: the outline, followed
+    params:
+      headings: "# Title; ## Usage; ## License"
+    input: "# Title\n\nText.\n\n## Usage\n\nText.\n\n## License\n\nText.\n"
+    want: ""
+
+  - name: a heading out of place
+    params:
+      headings: "# Title; ## Usage; ## License"
+    input: "# Title\n\nText.\n\n## Install\n\nText.\n\n## License\n\nText.\n"
+    want: |
+      5:1:markdownlint.RequiredHeadings:This isn't the heading the page's outline calls for here.
+
+  - name: any headings between
+    params:
+      headings: "# Title; *; ## License"
+    input: "# Title\n\n## One\n\n### Two\n\nLicense\n-------\n\nText.\n"
+    want: ""
+
+  - name: a page that stops short
+    params:
+      headings: "# Title; ## Usage; ## License"
+    input: "# Title\n\nText.\n\n## Usage\n\nText.\n"
+    want: |
+      8:1:markdownlint.RequiredHeadings:This isn't the heading the page's outline calls for here.
+
+  - name: case, when it counts
+    params:
+      headings: "# Title; ## usage"
+      match_case: "true"
+    input: "# Title\n\n## Usage\n\nText.\n"
+    want: |
+      3:1:markdownlint.RequiredHeadings:This isn't the heading the page's outline calls for here.
+
+  - name: no outline
+    input: "## Anything\n\nText.\n"
+    want: ""

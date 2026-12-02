@@ -26,7 +26,11 @@ for (const file of readdirSync(styles).sort()) {
     cases++;
     // A case that holds the rule to one way holds markdownlint to it too:
     // an option here has the name of the `style` it stands for.
-    const options = test.params?.prefer ? { style: test.params.prefer } : rule.options;
+    let options = test.params?.prefer ? { style: test.params.prefer } : rule.options;
+    // An outline is given to markdownlint as the list it is.
+    if (test.params?.headings) {
+      options = { headings: test.params.headings.split(";").map((h) => h.trim()), match_case: test.params.match_case === "true" };
+    }
     const config = { default: true, [rule.md]: options ?? true };
     const theirs = lint({ strings: { page: test.input }, config })
       .page.filter((e) => e.ruleNames[0] === rule.md)

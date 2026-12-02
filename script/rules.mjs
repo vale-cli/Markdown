@@ -63,6 +63,7 @@ export const RULES = {
   FirstLineHeading: { md: "MD041" },
   FirstLineHeadingHtml: { md: "MD041" },
   NoEmptyLinks: { md: "MD042" },
+  RequiredHeadings: { md: "MD043", off: true },
   ProperNames: { md: "MD044", options: {"names": ["markdownlint"]}, off: true },
   NoAltText: { md: "MD045" },
   CodeBlockStyle: { md: "MD046" },

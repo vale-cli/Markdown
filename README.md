@@ -42,6 +42,7 @@ can be set to check in more than one way, it is several rules here:
   `LineLengthTableLabel` is the part of the table rule that needs the
   page's definitions.
 - `ProperNames` is off: it has no names until you give it some.
+- `RequiredHeadings` is off: it has no outline until you give it one.
 - `MD054` reports nothing until a way of writing a link is ruled out, so
   each of its options is a rule that is off: `LinkImageStyleNoInline` is
   `inline: false`.
@@ -87,6 +88,7 @@ can be set to check in more than one way, it is several rules here:
 | `MD040` | `fenced-code-language` | `FencedCodeLanguage` |
 | `MD041` | `first-line-heading` | `FirstLineHeading`, `FirstLineHeadingHtml` |
 | `MD042` | `no-empty-links` | `NoEmptyLinks` |
+| `MD043` | `required-headings` | `RequiredHeadings` (off) |
 | `MD044` | `proper-names` | `ProperNames` (off) |
 | `MD045` | `no-alt-text` | `NoAltText` |
 | `MD046` | `code-block-style` | `CodeBlockStyle` |
@@ -103,9 +105,6 @@ can be set to check in more than one way, it is several rules here:
 | `MD058` | `blanks-around-tables` | `BlanksAroundTablesAbove`, `BlanksAroundTablesBelow` |
 | `MD059` | `descriptive-link-text` | `DescriptiveLinkText` |
 | `MD060` | `table-column-style` | `TableColumnStyle`, `TableColumnStyleAligned` (off), `TableColumnStyleCompact` (off), `TableColumnStyleTight` (off) |
-
-`MD043` (`required-headings`) has no rule here. It reports nothing until
-it is given the headings to require.
 
 ### rumdl
 
@@ -161,6 +160,7 @@ A number is set with a bracket key:
 | `MD013` `line_length`, for tables | `markdownlint.LineLengthTable[max] = 100` and `markdownlint.LineLengthTableLabel[limit] = 100` |
 | `MD022` `lines_above`, `lines_below` | `markdownlint.BlanksAroundHeadingsAbove[min] = 2` |
 | `MD027` `list_items` | `markdownlint.NoMultipleSpaceBlockquoteList = NO` |
+| `MD043` `headings`, `match_case` | `markdownlint.RequiredHeadings = YES` and `markdownlint.RequiredHeadings[headings] = # Title; *; ## License` |
 
 A `style` is chosen with `prefer`, by the name `markdownlint` gives it:
 
