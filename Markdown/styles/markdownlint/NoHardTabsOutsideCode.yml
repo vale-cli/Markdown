@@ -1,0 +1,71 @@
+extends: script
+message: "Indent with spaces, not a tab."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md010.md
+level: warning
+# NoHardTabs, with code left alone: `code_blocks: false`. Switch NoHardTabs
+# off and this on. With `languages`, only fenced code in those languages
+# is left alone, which is `ignore_code_languages`:
+#
+#   markdownlint.NoHardTabsOutsideCode[languages] = go, makefile
+params:
+  languages: ""
+scope: raw
+script: |
+  text := import("text")
+  matches := []
+  if text.contains(scope, "\t") {
+    info := text.re_compile("^[ \t>]*(?:(?:[-*+]|[0-9]{1,9}[.)])[ \t]+)*(?:`{3,}|~{3,})[ \t]*([^\\s`]*)")
+    passed := {}
+    for name in text.split(text.trim(string(languages), "\""), ",") {
+      if text.trim_space(name) != "" { passed[text.to_lower(text.trim_space(name))] = true }
+    }
+    every := len(passed) == 0
+    // Indented code: the lines of a code block that opens with no fence.
+    indented := {}
+    if every {
+      at := 0
+      for b in blocks {
+        if b.kind != "pre" { continue }
+        for at < len(lines) - 1 && line_starts[at+1] <= b.begin { at++ }
+        if line_code[at] == 2 { continue }
+        for i := at; i < len(lines) && line_starts[i] < b.end; i++ { indented[i] = true }
+      }
+    }
+    // Whether the fenced code being read is left alone.
+    skip := false
+    open := false
+    for i, line in lines {
+      if line_code[i] == 2 {
+        open = !open
+        if open {
+          m := info.find(line)
+          // A fence that names no language is left alone either way.
+          skip = every || (m && (m[0][1].text == "" || passed[text.to_lower(m[0][1].text)]))
+        }
+      } else if (line_code[i] == 1 && skip) || indented[i] {
+        continue
+      }
+      if !text.contains(line, "\t") { continue }
+      for n := 0; n < len(line); n++ {
+        if line[n:n+1] != "\t" { continue }
+        // With all code left alone, a code span is too.
+        if every && line_code[i] == 0 && text.count(line[:n], "`") % 2 == 1 { continue }
+        matches = append(matches, {begin: line_starts[i] + n, end: line_starts[i] + n + 1})
+      }
+    }
+  }
+action:
+  name: replace
+  params:
+    - ' '
+tests:
+  - name: a tab in text and on a fence, and none reported in code
+    input: "A\ttab, and `a\tspan`.\n\n- item\n\n\t```sh\n\tls\n\t```\n\nText.\n\n    code\there\n"
+    want: |
+      1:2:markdownlint.NoHardTabsOutsideCode:Indent with spaces, not a tab.
+      5:1:markdownlint.NoHardTabsOutsideCode:Indent with spaces, not a tab.
+      7:1:markdownlint.NoHardTabsOutsideCode:Indent with spaces, not a tab.
+
+  - name: clean
+    input: "No tabs.\n\n```sh\nls\t-l\n```\n"
+    want: ""

@@ -1,0 +1,21 @@
+extends: existence
+message: "Underline a heading of the first two levels, and close a deeper one with '#'s."
+link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md003.md
+level: warning
+nonword: true
+# `setext_with_atx_closed`: the first two levels underlined, and the rest
+# written between `#`s.
+scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+tokens:
+  - '\A[ \t>]*#{1,2}(?!#).*$'
+  - '\A[ \t>]*#{3,}[ \t](?!.*[ \t]#+[ \t]*$).*$'
+tests:
+  - name: fires
+    input: "# Title\n\n### Deep\n\nText.\n"
+    want: |
+      1:1:markdownlint.HeadingStyleSetextWithAtxClosed:Underline a heading of the first two levels, and close a deeper one with '#'s.
+      3:1:markdownlint.HeadingStyleSetextWithAtxClosed:Underline a heading of the first two levels, and close a deeper one with '#'s.
+
+  - name: clean
+    input: "Title\n=====\n\nSetup\n-----\n\n### Deep ###\n\nText.\n"
+    want: ""

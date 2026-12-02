@@ -6,7 +6,7 @@ nonword: true
 scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
 tokens:
   - '^.*\n[ \t]*(?:=+|-+)[ \t]*$'
-  - '^[ \t]*#+[ \t](?!.*[ \t]#+[ \t]*$).*$'
+  - '^[ \t>]*#+[ \t](?!.*[ \t]#+[ \t]*$).*$'
 tests:
   - name: fires
     input: "# Title\n\nText.\n"
