@@ -142,6 +142,10 @@ are off in `rumdl` until asked for.
 
 ## Options
 
+[OPTIONS.md](OPTIONS.md) has the setting for each option `markdownlint`
+has: 85 of its 91, each held to `markdownlint` over the same pages by
+`script/options.mjs`. This is how they are written.
+
 A rule is switched off, or given a level, as any Vale rule is:
 
 ```ini
@@ -149,18 +153,19 @@ markdownlint.NoInlineHtml = NO
 markdownlint.LineLength = error
 ```
 
-A number is set with a bracket key:
+A number, or anything else a rule holds one of, is set with a bracket key:
 
 | `markdownlint` option | Setting |
 | --------------------- | ------- |
-| `MD013` `line_length` | `markdownlint.LineLength[max] = 100` |
+| `MD007` `indent` | `markdownlint.UlIndent[formula] = list_depth * 4` and `markdownlint.UlIndentSameLine = NO` |
+| `MD013` `line_length` | `[max] = 100` on `LineLength`, `LineLengthCode`, `LineLengthHeading` and `LineLengthTable`, and `LineLengthTableLabel[limit] = 100` |
 | `MD013` `code_block_line_length` | `markdownlint.LineLengthCode[max] = 120` |
 | `MD013` `heading_line_length` | `markdownlint.LineLengthHeading[max] = 100` |
 | `MD013` `code_blocks`, `tables`, `headings` | `markdownlint.LineLengthCode = NO`, and so on |
-| `MD013` `line_length`, for tables | `markdownlint.LineLengthTable[max] = 100` and `markdownlint.LineLengthTableLabel[limit] = 100` |
 | `MD022` `lines_above`, `lines_below` | `markdownlint.BlanksAroundHeadingsAbove[min] = 2` |
 | `MD027` `list_items` | `markdownlint.NoMultipleSpaceBlockquoteList = NO` |
-| `MD043` `headings`, `match_case` | `markdownlint.RequiredHeadings = YES` and `markdownlint.RequiredHeadings[headings] = # Title; *; ## License` |
+| `MD029` `style: zero` | `markdownlint.OlPrefix[formula] = 0` |
+| `MD043` `headings`, `match_case` | `markdownlint.RequiredHeadings = YES` and ``markdownlint.RequiredHeadings[headings] = `# Title; *; ## License` `` |
 
 A `style` is chosen with `prefer`, by the name `markdownlint` gives it:
 
@@ -171,9 +176,9 @@ A `style` is chosen with `prefer`, by the name `markdownlint` gives it:
 | `MD048` `style` | `markdownlint.CodeFenceStyle[prefer] = backtick`, or `tilde` |
 | `MD049` `style` | `markdownlint.EmphasisStyle[prefer] = asterisk`, or `underscore` |
 | `MD050` `style` | `markdownlint.StrongStyle[prefer] = asterisk`, or `underscore` |
+| `MD055` `style` | `markdownlint.TablePipeStyle[prefer] = leading_and_trailing`, and so on |
 
-For the rest, and for an option that is not a `style`, the default is
-switched off and the one you want on:
+For others the default is switched off and the one you want on:
 
 ```ini
 # MD003, heading-style: atx
@@ -189,8 +194,8 @@ markdownlint.LinkImageStyleNoInline = YES
 markdownlint.LinkImageStyleNoUrlInline = YES
 ```
 
-A list is a rule of your own that extends the one here. For `MD044`,
-`proper-names`:
+A list is a rule of your own that extends the one here, and replaces
+what it has to. For `MD044`, `proper-names`:
 
 ```yaml
 # styles/House/ProperNames.yml
@@ -199,6 +204,11 @@ swap:
   javascript: JavaScript
   github: GitHub
 ```
+
+Six options have no setting: `MD004`'s `sublist`, `MD009`'s `strict` and
+`list_item_empty_lines`, `MD010`'s `spaces_per_tab` (it changes only the
+fix), `MD030`'s `ul_multi` and `ol_multi` where they differ from the
+single ones, and `MD060`'s `aligned_delimiter`.
 
 ## Fixes
 

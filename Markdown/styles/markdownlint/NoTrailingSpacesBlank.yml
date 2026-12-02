@@ -5,6 +5,9 @@ level: warning
 # A line that holds nothing but spaces, or a quotation's `>` and spaces,
 # and a fence's own line: the lines no block's text is on. Two spaces are
 # left, as in NoTrailingSpaces.
+# `br_spaces` is how many spaces a line break is written with.
+params:
+  br_spaces: "2"
 scope: raw
 script: |
   text := import("text")
@@ -15,7 +18,7 @@ script: |
     for i, line in lines {
       if line_code[i] == 1 { continue }
       trailing := len(line) - len(text.trim_right(line, " \t"))
-      if trailing == 0 || trailing == 2 { continue }
+      if trailing == 0 || trailing == int(text.trim(string(br_spaces), "\"`")) { continue }
       // A fence's own line, or a line of nothing but a quotation's `>`.
       if line_code[i] == 2 || text.trim(line, " \t>") == "" {
         matches = append(matches, {begin: line_starts[i], end: line_starts[i] + len(line)})
@@ -38,3 +41,10 @@ tests:
   - name: clean
     input: "Text.\n\nMore.\n\n```\ncode\n \nmore\n```\n\n> Quoted.\n>\n> More.\n"
     want: ""
+
+  - name: a line break of three spaces, where the project writes it so
+    params:
+      br_spaces: "3"
+    input: "Text.\n\n> one\n>   \n> two\n\n> three\n>  \n> four\n"
+    want: |
+      8:1:markdownlint.NoTrailingSpacesBlank:Remove the spaces from this empty line.

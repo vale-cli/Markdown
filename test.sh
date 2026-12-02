@@ -1,10 +1,11 @@
 #!/bin/sh
 #
-# Three checks. Every rule's own cases are run with `vale test`, which needs
+# Four checks. Every rule's own cases are run with `vale test`, which needs
 # nothing but Vale. Then, when the script's dependencies are installed, the
 # original markdownlint, and rumdl when it is installed, are run over the
-# same pages and have to report the same lines, and to leave the same
-# page where they fix one.
+# same pages and have to report the same lines, to leave the same
+# page where they fix one, and to take a setting as markdownlint takes
+# its option.
 set -eu
 
 root=$(cd "$(dirname "$0")" && pwd)
@@ -19,6 +20,9 @@ if [ -d "$root/script/node_modules" ]; then
 	# What each rule's fix leaves of the pages it is tested on, against what
 	# the tool's own fix leaves.
 	(cd "$root/script" && VALE="$vale" node fix.mjs | tail -1) || status=1
+	# Each of markdownlint's options, against the setting that stands for
+	# it (OPTIONS.md).
+	(cd "$root/script" && VALE="$vale" node options.mjs | tail -1) || status=1
 	if command -v rumdl >/dev/null 2>&1; then
 		(cd "$root/script" && node compare-rumdl.mjs) || status=1
 	else

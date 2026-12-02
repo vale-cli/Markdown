@@ -5,8 +5,10 @@ level: warning
 # What LineLengthTable passes and shouldn't: a row past the limit with
 # `[text]` in it that no definition makes a link. Its limit is set as
 # LineLengthTable's is: `LineLengthTableLabel[limit] = 100`.
+# `stern` is markdownlint's option: a row is measured to its end.
 params:
   limit: 80
+  stern: "false"
 scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'
 script: |
   text := import("text")
@@ -22,8 +24,9 @@ script: |
     for c in (at == len(line) - 1 ? line : line[:at]) { n++ }
     return at == len(line) - 1 ? n : n + 2
   }
+  whole := text.trim(string(stern), "\"`") == "true"
   for i, line in lines {
-    if len(line) <= limit || wrap(line) <= limit || link.match(code.replace(line, "")) { continue }
+    if len(line) <= limit || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) || link.match(code.replace(line, "")) { continue }
     // `spans` is what the table holds, as Vale found it: a label on its own
     // says whether the page defines it.
     label := false

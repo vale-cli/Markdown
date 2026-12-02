@@ -5,6 +5,9 @@ level: warning
 # A page that opens with HTML other than an `<h1>`. Front matter and
 # comments before it are passed over, as FirstLineHeading passes over
 # them.
+# `title_level` is the level a page opens with, where it isn't 1.
+params:
+  title_level: 1
 scope: raw
 script: |
   text := import("text")
@@ -28,7 +31,7 @@ script: |
     skip(end + 3)
   }
   html := text.re_compile("^<[A-Za-z][^\\n]*")
-  if html.match(rest) && !text.re_match("^<[Hh]1[\\s>]", rest) {
+  if html.match(rest) && !text.re_match("^<[Hh]" + text.trim(string(title_level), "\"`") + "[\\s>]", rest) {
     m := html.find(rest)
     matches = append(matches, {begin: at, end: at + len(m[0][0].text)})
   }
@@ -40,3 +43,16 @@ tests:
   - name: clean
     input: "<!-- A comment. -->\n\n<h1>Title</h1>\n\nText.\n"
     want: ""
+
+  - name: a page that opens at another level
+    params:
+      title_level: 2
+    input: "<h2>Title</h2>\n\nText.\n"
+    want: ""
+
+  - name: and one that doesn't
+    params:
+      title_level: 2
+    input: "<h1>Title</h1>\n\nText.\n"
+    want: |
+      1:1:markdownlint.FirstLineHeadingHtml:Start the page with a top-level heading, or give it a title in the front matter.

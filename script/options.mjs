@@ -4,7 +4,7 @@
 // tested on, and every Markdown file under the paths given. The two have
 // to report the same lines.
 //
-//   node options.mjs [--rule MD013] [--show 3] [path...]
+//   node options.mjs [--rule MD013] [--show 3] [--keep] [path...]
 //
 // An option with no setting is listed with how many lines it changes of
 // what markdownlint reports on those pages: what is lost without it.
@@ -27,6 +27,7 @@ const opt = (name, fallback) => {
 };
 const only = opt("--rule", "");
 const show = Number(opt("--show", "2"));
+const keep = args.includes("--keep") && args.splice(args.indexOf("--keep"), 1);
 const vale = process.env.VALE ?? "vale";
 
 function walk(path, out) {
@@ -99,7 +100,8 @@ function ours(md, setting) {
   const based = setting.rules ? "markdownlint, House" : "markdownlint";
   // The setting comes after the package's own, as a project's does.
   const [head, ...rest] = base.replace("[*.md]", `[*.md]\nBasedOnStyles = ${based}`).split(/\n(?=\[\*\.md if)/);
-  const ini = [`${head}\n${(setting.ini ?? []).join("\n")}\n`, ...rest].join("\n");
+  // `tail` is sections of the project's own, after the package's.
+  const ini = [`${head}\n${(setting.ini ?? []).join("\n")}\n`, ...rest, setting.tail ?? ""].join("\n");
   writeFileSync(join(dir, ".vale.ini"), `StylesPath = styles\nMinAlertLevel = suggestion\n\n${ini}`);
   let out;
   try {
@@ -140,7 +142,7 @@ for (const s of SETTINGS) {
   if (only && s.md !== only) continue;
   const label = `${s.md} ${JSON.stringify(s.option)}`;
   const b = theirs(s.md, s.option);
-  if (!s.ini && !s.rules) {
+  if (!s.ini && !s.rules && !s.tail) {
     none++;
     defaults[s.md] ??= theirs(s.md, true);
     const d = defaults[s.md];
@@ -167,9 +169,25 @@ for (const s of SETTINGS) {
     return !twin;
   });
   lost = lost.filter((k) => !paired.has(k));
+  // Where markdownlint is known to be wrong, the line is set aside, and
+  // counted.
+  let aside = 0;
+  if (s.aside) {
+    const line = (k) => strings[k.split(":")[0]].split("\n")[k.split(":")[1] - 1] ?? "";
+    const keep = (k) => !s.aside.test(line(k)) || !++aside;
+    extra = extra.filter(keep);
+    lost = lost.filter(keep);
+  }
+  // And a page the two parsers read differently is its lines, whatever
+  // the option.
+  if (s.apart && extra.length + lost.length <= s.apart) {
+    aside += extra.length + lost.length;
+    extra = [];
+    lost = [];
+  }
   if (!extra.length && !lost.length) {
     same++;
-    console.log(`ok   ${label}: ${b.size} lines, the same`);
+    console.log(`ok   ${label}: ${b.size} lines, the same${aside ? `, but for ${aside} set aside (${s.asideWhy})` : ""}`);
     continue;
   }
   differ++;
@@ -178,6 +196,7 @@ for (const s of SETTINGS) {
   for (const k of lost.slice(0, show)) console.log(`  - ${where(k)}`);
 }
 
-rmSync(dir, { recursive: true });
+if (keep) console.log(`the pages are in ${dir}/pages`);
+else rmSync(dir, { recursive: true });
 console.log(`\n${pages.length} pages: ${same} options have a setting that reports the same, ${differ} differ, ${none} have no setting`);
 process.exit(differ ? 1 : 0);

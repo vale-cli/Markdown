@@ -4,10 +4,17 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md033.md
 level: warning
 # HTML written on lines of its own: each opening tag that is not inside a
 # comment or a code span.
+# `allowed` is the elements a project lets through, with a comma between
+# them.
+params:
+  allowed: ""
 scope: 'raw & ~doc(body)'
 script: |
   text := import("text")
   matches := []
+  allow := {}
+  for name in text.split(text.trim(string(allowed), "\"`"), ",") { allow[text.to_lower(text.trim_space(name))] = true }
+  named := text.re_compile("^<([A-Za-z][A-Za-z0-9-]*)")
   if text.contains(scope, "<") {
     tag := text.re_compile("<[A-Za-z][A-Za-z0-9-]*(?:\\s+[^\\s\"'<>/=]+(?:\\s*=\\s*(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"'<>=`]+))?)*\\s*/?>")
     // Where the block's comments are.
@@ -32,6 +39,7 @@ script: |
         start := text.last_index(scope[:at], "\n") + 1
         if text.count(scope[start:at], "`") % 2 == 1 { inside = true }
         for c in comments { if at >= c[0] && at < c[1] { inside = true } }
+        if allow[text.to_lower(named.find(m[0].text)[0][1].text)] { inside = true }
         if !inside { matches = append(matches, {begin: at, end: m[0].end}) }
       }
     }
@@ -46,3 +54,10 @@ tests:
   - name: clean
     input: "Text.\n\n<!-- A comment with <b> in it. -->\n\n<!-- YAML\nchanges:\n  - description: 2<sup>32</sup>\n-->\n\n[`listen({fd: <number>})`]: net.md#listen\n"
     want: ""
+
+  - name: an element the project allows
+    params:
+      allowed: "details, summary"
+    input: "Text.\n\n<details>\n<summary>More</summary>\n<div>x</div>\n</details>\n"
+    want: |
+      5:1:markdownlint.NoInlineHtmlBlock:Write this in Markdown instead of HTML.

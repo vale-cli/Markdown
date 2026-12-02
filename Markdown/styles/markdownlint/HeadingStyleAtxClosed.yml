@@ -7,6 +7,8 @@ scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
 tokens:
   - '^.*\n[ \t]*(?:=+|-+)[ \t]*$'
   - '^[ \t>]*#+[ \t](?!.*[ \t]#+[ \t]*$).*$'
+  # A heading of nothing but its marker.
+  - '^[ \t>]*#+[ \t]*$'
 tests:
   - name: fires
     input: "# Title\n\nText.\n"
@@ -16,3 +18,8 @@ tests:
   - name: clean
     input: "# Title #\n\nText.\n"
     want: ""
+
+  - name: a heading of nothing but its marker
+    input: "# Title #\n\n#\n\nText.\n"
+    want: |
+      3:1:markdownlint.HeadingStyleAtxClosed:Close a heading with '#'s.

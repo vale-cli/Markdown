@@ -6,7 +6,7 @@ ignorecase: true
 # The names are a project's own: extend this rule in the project's style
 # and give it a `swap` of each name, written in lower case, to the way it
 # is written.
-scope: 'text & ~frontmatter'
+scope: 'raw & ~frontmatter & ~url & ~label & ~info'
 swap:
   markdownlint: markdownlint
 tests:
@@ -17,4 +17,14 @@ tests:
 
   - name: clean
     input: "Run markdownlint first.\n"
+    want: ""
+
+  - name: in code, as markdownlint reads it
+    input: "Run `MarkdownLint` first.\n\n```sh\nnpx MarkdownLint .\n```\n"
+    want: |
+      1:6:markdownlint.ProperNames:Use 'markdownlint' instead of 'MarkdownLint'.
+      4:5:markdownlint.ProperNames:Use 'markdownlint' instead of 'MarkdownLint'.
+
+  - name: not where a link goes, in a label, or in a fence's info string
+    input: "See [the tool](https://example.com/MarkdownLint) and [it][MarkdownLint].\n\n```MarkdownLint\nx\n```\n\n[MarkdownLint]: https://example.com/MarkdownLint\n"
     want: ""

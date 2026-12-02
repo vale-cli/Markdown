@@ -6,7 +6,7 @@ level: warning
 # so the rule is off until it is given one, its headings as they are
 # written and a `;` between them:
 #
-#   markdownlint.RequiredHeadings[headings] = # Title; ## Usage; *; ## License
+#   markdownlint.RequiredHeadings[headings] = `# Title; ## Usage; *; ## License`
 #
 # `*` is any headings or none, `+` one or more, and `?` exactly one. Case
 # counts when `match_case` is `true`. A page that stops short of the
@@ -19,7 +19,7 @@ script: |
   text := import("text")
   matches := []
   want := []
-  for h in text.split(text.trim(headings, "\""), ";") {
+  for h in text.split(text.trim(headings, "\"`"), ";") {
     if text.trim_space(h) != "" { want = append(want, text.trim_space(h)) }
   }
   if len(want) > 0 {
