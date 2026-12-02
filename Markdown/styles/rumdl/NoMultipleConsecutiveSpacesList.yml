@@ -14,9 +14,8 @@ script: |
     item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +)[^ ]")
     rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
     gap := text.re_compile(" {2,}")
-    marks := ">#*+-"
     // The gaps in an item's first line, from where its text starts: not
-    // in a code span, after a marker, in a table's row, or four wide.
+    // in a code span, in a table's row, or four wide.
     gaps := func(line, from, at) {
       found := gap.find(line[from:], -1)
       out := []
@@ -26,7 +25,6 @@ script: |
         e := from + m[0].end
         if b == from || e == len(line) || (e - b) % 4 == 0 { continue }
         if text.count(line[:b], "`") % 2 == 1 { continue }
-        if text.contains(marks, line[b-1:b]) && (b - 1 == from || line[b-2:b-1] == " ") { continue }
         out = append(out, {begin: at + b, end: at + e})
       }
       return out

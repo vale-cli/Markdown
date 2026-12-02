@@ -8,7 +8,7 @@ nonword: true
 # The line a list item opens on is NoMultipleConsecutiveSpacesList's.
 scope: 'raw & doc(p, li, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre, table) & ~code'
 tokens:
-  - '(?= {2,}\S)(?<=\S)(?<=[^\s>#*+-]|[^\s][>#*+-])(?<!^[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t][^\n]*)?)(?!(?: {4})+(?! )) {2,}(?=\S)'
+  - '(?= {2,}\S)(?<=\S)(?<!(?m:^)[ \t]*(?:>[ \t]*)*[>#]+)(?<!^[ \t>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t][^\n]*)?)(?!(?: {4})+(?! )) {2,}(?=\S)'
 action:
   name: replace
   params:
