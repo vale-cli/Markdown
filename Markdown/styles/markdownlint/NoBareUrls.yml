@@ -9,7 +9,7 @@ nonword: true
 # holds on its line.
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~comment & ~link & ~html & ~math'
 tokens:
-  - '(?<![A-Za-z])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://\w(?:[^\s<>()]|\([^\s<>()]*\))*(?<![?!.,:*_~])'
+  - '(?<![A-Za-z])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://\w(?:[^\s<>()]|\([^\s<>()]*\))*(?<![?!.,:*_~"''])'
   - '(?<=^|[\s*_~(])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)www\.\w[^\s<>]*'
   - '(?<![A-Za-z0-9._+/<:-])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
 action:
