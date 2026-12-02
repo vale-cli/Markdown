@@ -5,7 +5,7 @@
 // by the tool alone. A finding the two report a line apart counts as one
 // they agree on.
 //
-//   node corpus.mjs [--rule MD013] [--show 5] path...
+//   node corpus.mjs [--tool markdownlint] [--rule MD013] [--show 5] path...
 //
 // markdownlint's own comments are ignored, as the style ignores them.
 // Pages that switch Vale off with a comment are left out.
@@ -26,6 +26,7 @@ const opt = (name, fallback) => {
   return i < 0 ? fallback : args.splice(i, 2)[1];
 };
 const only = opt("--rule", "");
+const tool = opt("--tool", "");
 const show = Number(opt("--show", "3"));
 const vale = process.env.VALE ?? "vale";
 
@@ -118,6 +119,7 @@ let near = 0;
 const keys = [...new Set([...Object.keys(found.ours), ...Object.keys(found.theirs)])].sort();
 for (const key of keys) {
   if (only && !key.endsWith(only)) continue;
+  if (tool && !key.startsWith(`${tool}:`)) continue;
   const a = found.ours[key] ?? new Set();
   const b = found.theirs[key] ?? new Set();
   let extra = [...a].filter((k) => !b.has(k)).sort();
