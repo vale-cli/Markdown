@@ -5,8 +5,8 @@ level: warning
 # What a list item holds below its first line starts where its text
 # does. A line further in, unless it is code, is reported,
 # and so is one after a blank line that is not far enough in to stay in
-# the item. Fenced code, headings, comments, and quotations are passed
-# over, as rumdl passes over them.
+# the item. Fenced code, headings, comments, HTML, footnotes, and
+# quotations are passed over, as rumdl passes over them.
 scope: raw
 script: |
   text := import("text")
@@ -19,6 +19,11 @@ script: |
     stack := []
     fenced := false
     blank := false
+    // A comment, HTML, or a footnote, until it ends: none is the item's text.
+    comment := false
+    html := false
+    note := false
+    block := text.re_compile("^</?(?i:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|source|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[ \\t/>]|$)|^<[^<>]+>[ \\t]*$")
     matter := text.has_prefix(scope, "---\n")
     for i, written in lines {
       at := line_starts[i]
@@ -35,12 +40,26 @@ script: |
       line := text.repeat(" ", n) + rest
       // `line_code` is Vale's: 1 inside fenced code, 2 on a fence's own line.
       if line_code[i] == 1 { continue }
+      if comment {
+        comment = !text.contains(written, "-->")
+        continue
+      }
+      if open := text.last_index(written, "<!--"); open >= 0 && !text.contains(written[open:], "-->") { comment = true }
       if line_code[i] == 2 && fenced {
         fenced = false
         continue
       }
       if rest == "" {
         blank = true
+        html = false
+        note = false
+        continue
+      }
+      if html || note { continue }
+      if line_code[i] != 2 && (block.match(rest) || text.re_match("^\\[\\^[^\\]]+\\]:", rest)) {
+        html = rest[:1] == "<"
+        note = !html
+        blank = false
         continue
       }
       if line_code[i] == 2 {
