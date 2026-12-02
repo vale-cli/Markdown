@@ -7,100 +7,33 @@ level: warning
 # LineLengthTable's is: `LineLengthTableLabel[limit] = 100`.
 params:
   limit: 80
-scope: raw
+scope: 'raw & doc(table)'
 script: |
   text := import("text")
   matches := []
-  if text.contains(scope, "|") && text.contains(scope, "[") {
-    // `fences` is the page's fenced code, each block as where it starts and
-    // ends: Vale's.
-    in_code := func(at) {
-      for f in fences { if at >= f[0] && at < f[1] { return true } }
-      return false
+  // What LineLengthTable takes for a link, in what is not code.
+  link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
+  code := text.re_compile("`[^`]*`")
+  // How far along the line its last word starts, in characters.
+  wrap := func(line) {
+    at := text.last_index_any(line, " \t")
+    if at < 0 { return 0 }
+    n := 0
+    for c in (at == len(line) - 1 ? line : line[:at]) { n++ }
+    return at == len(line) - 1 ? n : n + 2
+  }
+  for i, line in lines {
+    if len(line) <= limit || wrap(line) <= limit || link.match(code.replace(line, "")) { continue }
+    // `spans` is what the table holds, as Vale found it: a label on its own
+    // says whether the page defines it.
+    label := false
+    linked := false
+    for s in spans {
+      if s.begin < line_starts[i] || s.begin >= line_starts[i] + len(line) { continue }
+      if s.kind == "link.shortcut.defined" { linked = true }
+      if s.kind == "link.shortcut.undefined" && text.re_match("[^\\]\\sxX]", scope[s.begin+1:s.end-1]) { label = true }
     }
-
-    delimiter := text.re_compile("(?m)^[ \t>]*\\|?[ \t]*:?-+:?[ \t]*(?:\\|[ \t]*:?-+:?[ \t]*)*\\|?[ \t]*$")
-    // What ends a table other than a blank line: another block.
-    other := text.re_compile("^(#{1,6}([ \t]|$)|>|`{3,}|~{3,}|<[A-Za-z/!])")
-    row := func(line) { return text.trim_right(text.trim_left(line, " \t>"), " \t") }
-    cells := func(line) {
-      line = row(text.replace(line, "\\|", "", -1))
-      return text.count(text.trim_prefix(text.trim_suffix(line, "|"), "|"), "|") + 1
-    }
-    // A table is found by the row under its header: each one on the page
-    // that is not in code or a comment, as where its rows start and end.
-    tables := func() {
-      out := []
-      found := delimiter.find(scope, -1)
-      if !found { return out }
-      until := 0
-      for m in found {
-        under := m[0].begin
-        if under < until || under == 0 || !text.contains(m[0].text, "|") { continue }
-        first := text.last_index(scope[:under-1], "\n") + 1
-        header := scope[first:under-1]
-        if !text.contains(header, "|") || cells(header) != cells(m[0].text) || in_code(first) { continue }
-        c := text.last_index(scope[:under-1], "<!--")
-        if c >= 0 && !in_code(c) && !text.contains(scope[c:(c < first ? first : under - 1)], "-->") { continue }
-        quoted := text.has_prefix(text.trim_left(header, " \t"), ">")
-        rows := []
-        at := first
-        for at < len(scope) {
-          end := text.index(scope[at:], "\n")
-          end = end < 0 ? len(scope) : at + end
-          line := scope[at:end]
-          r := row(line)
-          if r == "" { break }
-          if len(rows) > 1 && other.match(r) { break }
-          if len(rows) > 1 && quoted && !text.has_prefix(text.trim_left(line, " \t"), ">") && !text.contains(r, "|") { break }
-          rows = append(rows, {begin: at, end: end, text: line, row: r})
-          at = end + 1
-        }
-        until = at
-        out = append(out, rows)
-      }
-      return out
-    }
-
-    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[([^\\]\\n]+)\\]:[ \t]*(?:<[^>\\n]*>|[^ \t\\n]+)?(?:[ \t]+(?:\"[^\"\\n]*\"?|'[^'\\n]*'?|\\([^)\\n]*\\)?))?[ \t]*$")
-    span := text.re_compile("`[^`]*`")
-    // What LineLengthTable takes for a link, and a label on its own.
-    link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
-    bracketed := text.re_compile("\\[([^\\]]*[^\\]\\sxX][^\\]]*)\\]")
-    spaces := text.re_compile("\\s+")
-    label := func(s) { return text.to_lower(spaces.replace(text.trim_space(s), " ")) }
-    // How far along the line its last word starts, in characters.
-    wrap := func(line) {
-      at := text.last_index_any(line, " \t")
-      if at < 0 { return 0 }
-      upto := at == len(line) - 1 ? line : line[:at]
-      n := 0
-      for c in upto { n++ }
-      return at == len(line) - 1 ? n : n + 2
-    }
-
-    // The labels the page defines, outside its code: read only when a
-    // row is long enough to need them.
-    defined := undefined
-    for rows in tables() {
-      for r in rows {
-        written := text.trim_right(r.text, "\r")
-        if len(written) <= limit || wrap(written) <= limit { continue }
-        bare := span.replace(written, "")
-        found := bracketed.find(bare, -1)
-        if !found || link.match(bare) { continue }
-        if is_undefined(defined) {
-          defined = {}
-          definitions := definition.find(scope, -1)
-          if definitions {
-            for m in definitions { if !in_code(m[0].begin) { defined[label(m[1].text)] = true } }
-          }
-        }
-        linked := false
-        for m in found { if defined[label(m[1].text)] { linked = true } }
-        if !linked { matches = append(matches, {begin: r.begin, end: r.end}) }
-      }
-    }
+    if label && !linked { matches = append(matches, {line: i}) }
   }
 tests:
   - name: fires

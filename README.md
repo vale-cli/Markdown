@@ -248,8 +248,6 @@ comment about a rule you don't run as it is.
   before it. `NoMultipleBlanksAtEnd` reports the line before.
   `BlanksAroundHeadingsBelow` reports an underlined heading on its
   underline, where `markdownlint` reports the line above it.
-- `markdownlint` reads `$...$` as math. These rules don't, so a marker
-  between two dollar signs is read as the marker it is.
 - A page with `title` in its front matter has a title, as in
   `markdownlint`. This is decided by the package's configuration, so a
   different `front_matter_title` is a section of your own.

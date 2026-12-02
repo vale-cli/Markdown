@@ -6,7 +6,7 @@ nonword: true
 # An element's opening tag in a block of text, where it is not in a code
 # span or a comment. An address or a URL in angle brackets is a link, not
 # a tag. HTML on lines of its own is NoInlineHtmlBlock.
-scope: 'raw & doc(body) & ~doc(pre) & ~code & ~url & ~comment'
+scope: 'raw & doc(body) & ~doc(pre) & ~code & ~url & ~comment & ~math'
 tokens:
   - '(?=<[A-Za-z])(?<!\\)<[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"''<>/=]+(?:\s*=\s*(?:"[^"]*"|''[^'']*''|[^\s"''<>=`]+))?)*\s*/?>'
 tests:
@@ -18,5 +18,5 @@ tests:
       6:1:markdownlint.NoInlineHtml:Write '<img alt="Three tables: one holds a pointer to the next." src="img/a.svg" class="center" />' in Markdown instead of HTML.
 
   - name: clean
-    input: "Some **bold** text, `<b>` in code, \\<escaped> and <https://example.com>.\n\n[foo](<bar baz>)\n\nRun `docker\nstack deploy -c <file> <name>` now, <!-- and <b> here -->.\n"
+    input: "Some **bold** text, `<b>` in code, \\<escaped> and <https://example.com>.\n\n[foo](<bar baz>)\n\nMath is not HTML: $a <b> c$.\n\nRun `docker\nstack deploy -c <file> <name>` now, <!-- and <b> here -->.\n"
     want: ""

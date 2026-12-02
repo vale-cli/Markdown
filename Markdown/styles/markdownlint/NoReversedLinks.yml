@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md011.md
 level: warning
 nonword: true
 # A link written the wrong way round: `(text)[url]`.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~math'
 tokens:
   - '(?<!\\)\([^()\n]+\)\[[^\]^\n][^\]\n]*\](?!\()'
 action:

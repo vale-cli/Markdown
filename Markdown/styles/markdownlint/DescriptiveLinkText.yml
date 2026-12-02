@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md059.md
 level: warning
 ignorecase: true
 nonword: true
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~math'
 tokens:
   - '(?<![\\!])\[[ \t]*(?:click here|here|link|more)[ \t]*\](?=\(|\[)'
 tests:

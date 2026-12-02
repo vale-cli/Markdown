@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md039.md
 level: warning
 nonword: true
 # A space just inside a link's text: `[ text ](url)`.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre)'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~math'
 tokens:
   - '(?<![\\!])\[[ \t]+[^\]\n]+\](?=\(|\[)'
   - '(?<![\\!])\[[^\]\n]*[^\]\s][ \t]+\](?=\(|\[)'

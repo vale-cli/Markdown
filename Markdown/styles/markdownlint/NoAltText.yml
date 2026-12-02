@@ -5,7 +5,7 @@ level: warning
 nonword: true
 # An image with nothing between its brackets, and an `<img>` with no
 # `alt`, unless it is hidden from a screen reader. Not in a code span.
-scope: 'raw & ~doc(pre) & ~code'
+scope: 'raw & ~doc(pre) & ~code & ~math'
 tokens:
   - '(?<!\\)!\[\](?=\(|\[[^\]\n]+\])'
   - '(?<!\\)<[Ii][Mm][Gg](?=[\s/>])(?![^>]*\s[Aa][Ll][Tt][\s=>/])(?![^>]*\saria-hidden\s*=\s*["'']?true)'
