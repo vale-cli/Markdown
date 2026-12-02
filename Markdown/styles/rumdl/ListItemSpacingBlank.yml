@@ -3,9 +3,10 @@ message: "Take out the blank line above this item, as the rest of its list has n
 link: https://rumdl.dev/md076/
 level: warning
 # ListItemSpacing's other half: a blank line above an item, in a list most
-# of whose items have none.
+# of whose items have none. The blank line under a nested list is that
+# list's (`list_after_list`), and isn't held against this one.
 scope: 'raw & doc(li::first-line)'
-formula: list_item > 1 && blank_before > 0 && list_split == 0 && list_loose <= list_tight
+formula: list_item > 1 && blank_before > 0 && list_after_list == 0 && list_split == 0 && list_loose <= list_tight
 # The fix is to take out what `blank_before` counted, and the blank line
 # is where the rule is reported, as rumdl reports it.
 action:
