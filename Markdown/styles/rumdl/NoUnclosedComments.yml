@@ -5,7 +5,9 @@ level: warning
 nonword: true
 scope: 'raw'
 tokens:
-  - '<!--(?![\s\S]*?-->)'
+  # One in a code span is no comment: an even count of backticks before it
+  # on its line.
+  - '<!--(?<=(?m:^)(?:[^`\n]*`[^`\n]*`)*[^`\n]*<!--)(?![\s\S]*?-->)'
 tests:
   - name: fires
     input: "Text.\n\n<!-- never closed\n\nMore.\n"
@@ -14,4 +16,8 @@ tests:
 
   - name: clean
     input: "Text.\n\n<!-- closed -->\n\nMore.\n"
+    want: ""
+
+  - name: one in a code span
+    input: "# Title\n\nTake out the `<!-- eslint-` comments.\n"
     want: ""
