@@ -6,6 +6,12 @@ scope: meta.class.url
 first: '(?<=^#).+$'
 second: '^(.+)$'
 in: meta.class.anchor
+# A fragment written in another case than its heading's is put in the
+# heading's: `$defined` is the value as the other scope has it.
+action:
+  name: replace
+  params:
+    - $defined
 exceptions:
   - top
   - 'L\d+.*'
@@ -18,3 +24,8 @@ tests:
   - name: clean
     input: "# Title\n\nSee [above](#title).\n"
     want: ""
+
+  - name: another case than the heading's
+    input: "# My Heading\n\nSee [this](#My-Heading).\n"
+    want: |
+      3:13:markdownlint.LinkFragments:No heading on this page is 'My-Heading'.

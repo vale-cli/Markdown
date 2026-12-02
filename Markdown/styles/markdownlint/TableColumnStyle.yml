@@ -154,15 +154,61 @@ script: |
   }
 
   found := aligned
-  if style == "compact" || (style == "any" && len(compact) < len(found)) { found = compact }
-  if style == "tight" || (style == "any" && len(tight) < len(found)) { found = tight }
-  if style == "aligned" { found = aligned }
+  pad := undefined
+  if style == "compact" || (style == "any" && len(compact) < len(found)) { found = compact; pad = " " }
+  if style == "tight" || (style == "any" && len(tight) < len(found)) { found = tight; pad = "" }
+  if style == "aligned" { found = aligned; pad = undefined }
+
+  // A row's cells, where its pipes divide it: an escaped pipe divides nothing.
+  parts := func(row) {
+    line := text.trim_right(row.text, " \t")
+    out := []
+    cell := ""
+    for i := 0; !is_undefined(line[i]); i++ {
+      c := line[i]
+      if c == '\\' {
+        cell += string(c)
+        i++
+        if !is_undefined(line[i]) { cell += string(line[i]) }
+      } else if c == '|' {
+        out = append(out, cell)
+        cell = ""
+      } else {
+        cell += string(c)
+      }
+    }
+    return append(out, cell)
+  }
+  // The row with its pipes spaced one way: the fix where the table is held
+  // to `compact` or `tight`. Lining pipes up is the author's to do.
+  spaced := func(row) {
+    cells := is_undefined(row.cells) ? parts(row) : row.cells
+    last := len(cells) - 1
+    line := ""
+    for k, cell in cells {
+      if k == 0 {
+        line += text.trim(cell, " \t>") == "" ? cell : text.trim_right(cell, " \t") + pad
+      } else if k == last {
+        line += cell == "" ? "" : pad + text.trim_left(cell, " \t")
+      } else {
+        inner := text.trim(cell, " \t")
+        line += inner == "" ? pad : pad + inner + pad
+      }
+      if k < last { line += "|" }
+    }
+    return line + row.text[len(text.trim_right(row.text, " \t")):]
+  }
 
   seen := {}
   for n in found {
     if !seen[string(n)] {
       seen[string(n)] = true
-      matches = append(matches, {begin: rows[n].at, end: rows[n].at + len(rows[n].text)})
+      at := rows[n].at
+      if is_undefined(pad) {
+        matches = append(matches, {begin: at, end: at + len(rows[n].text)})
+      } else {
+        matches = append(matches, {begin: at, end: at + len(rows[n].text), fix: spaced(rows[n])})
+      }
     }
   }
 tests:
@@ -174,3 +220,8 @@ tests:
   - name: clean
     input: "| Character | Meaning |\n| --- | --- |\n| Y | Yes |\n\nText.\n\n|a|b|\n|---|---|\n|1|2|\n\nText.\n\n| Load | Requests |\n| --- | --- |\n| Small | ≤100 → 200 |\n\nText.\n\n| Action | Admin |\n| ------ | ----- |\n| Pull   | ✅    |\n| 拉取   | ❌    |\n"
     want: ""
+
+  - name: a pipe with no space beside it, in a table that has one elsewhere
+    input: "| a | bbbb |\n| --- | --- |\n| cccc | d |\n| g |h |\n"
+    want: |
+      4:1:markdownlint.TableColumnStyle:Line up this row's pipes with the header's, or space every pipe the same way.

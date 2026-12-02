@@ -40,7 +40,13 @@ function walk(path, out) {
   }
   return out;
 }
-const corpus = args.flatMap((p) => walk(resolve(p), [])).map((p) => readFileSync(p, "utf8"));
+// A page that switches Vale off is left out: nothing is fixed there, by
+// the author's own choice.
+const off = /<!--\s*vale\s+(off|[\w.]+\s*=\s*NO)\s*-->/;
+const corpus = args
+  .flatMap((p) => walk(resolve(p), []))
+  .map((p) => readFileSync(p, "utf8"))
+  .filter((text) => !off.test(text));
 
 const run = (cmd, argv, cwd) => {
   try {
