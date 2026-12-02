@@ -6,9 +6,9 @@ level: warning
 # wasn't: `wrap` is how far along a line its last word starts, so a URL
 # that runs past the limit is nobody's to break.
 # The second scope is what no block holds: a comment, or HTML.
-# A footnote's first paragraph is passed over, as a definition is.
+# A footnote is passed over whole, as a definition is.
 scope:
-  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table, li[id^="fn"] > p:first-child)'
+  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table, li[id^="fn"], li[id^="fn"] *)'
   - 'raw & ~doc(body)'
 formula: wrap
 max: 80

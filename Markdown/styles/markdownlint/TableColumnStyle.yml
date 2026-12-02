@@ -11,25 +11,60 @@ params:
 script: |
   text := import("text")
   matches := []
-  // Most tables are plain text with every pipe under the header's: told
-  // from where the pipes are, with nothing read a character at a time.
-  plain := func() {
-    if text.contains(scope, "\\") || text.contains(scope, ">") || text.contains(scope, "\t") { return false }
-    // A character of more than one byte is not where it seems to be.
-    if text.re_match("[^\\x00-\\x7F]", scope) { return false }
-    // Every row the same, once all but its pipes look alike.
-    shape := text.split(text.re_replace("[^|\n]", scope, "x"), "\n")
-    for row in shape { if row != shape[0] { return false } }
-    return true
-  }
-  done := style == "any" && plain()
-  if !done {
+  rows := []
+  aligned := []
+  compact := []
+  tight := []
+  // A table of one-byte characters with no pipe escaped and no quote
+  // mark is read a cell at a time, which a long one needs.
+  simple := !text.contains(scope, "\\|") && !text.contains(scope, "\t") && !text.re_match("[^\\x00-\\x7F]|(?m)^ *>", scope)
+  if simple {
+    pos := 0
+    header := {}
+    for n, line in text.split(scope, "\n") {
+      cells := text.split(text.trim_right(line, " "), "|")
+      rows = append(rows, {text: line, at: pos, cells: cells})
+      pos += len(line) + 1
+      // Aligned: each pipe of a row under a pipe of the header.
+      col := 0
+      left := n == 0 ? header : copy(header)
+      count := len(header)
+      for k := 0; k < len(cells) - 1; k++ {
+        col += len(cells[k])
+        at := string(col)
+        if n == 0 {
+          header[at] = true
+        } else if count > 0 {
+          if left[at] { left[at] = false; count-- } else { aligned = append(aligned, n) }
+        }
+        col++
+      }
+    }
+    // Compact: one space either side of a pipe. Tight: none.
+    if len(aligned) > 0 || style == "compact" || style == "tight" {
+      for n, row in rows {
+        cells := row.cells
+        last := len(cells) - 1
+        for k := 0; k < last; k++ {
+          if k > 0 || text.trim_space(cells[0]) != "" {
+            gap := len(cells[k]) - len(text.trim_right(cells[k], " "))
+            if gap != 1 { compact = append(compact, n) }
+            if gap > 0 { tight = append(tight, n) }
+          }
+          if k + 1 < last || cells[last] != "" {
+            gap := len(cells[k+1]) - len(text.trim_left(cells[k+1], " "))
+            if gap != 1 { compact = append(compact, n) }
+            if gap > 0 { tight = append(tight, n) }
+          }
+        }
+      }
+    }
+  } else {
     space := func(c) { return c == ' ' || c == '\t' }
     // A string is indexed by character and measured in bytes.
     chars := func(s) { n := 0; for !is_undefined(s[n]) { n++ }; return n }
 
     // The rows, each from its first character, and where each is in the block.
-    rows := []
     pos := 0
     for line in text.split(scope, "\n") {
       lead := 0
@@ -74,7 +109,6 @@ script: |
     }
 
     // Aligned: each pipe of a row under a pipe of the header.
-    aligned := []
     header := shown(rows[0])
     for n := 1; n < len(rows); n++ {
       left := {}
@@ -88,8 +122,6 @@ script: |
     }
 
     // Compact: one space either side of a pipe. Tight: none.
-    compact := []
-    tight := []
     if len(aligned) > 0 || style == "compact" || style == "tight" {
       for n, row in rows {
         line := text.trim_right(row.text, " \t")
@@ -119,17 +151,18 @@ script: |
       }
     }
 
-    found := aligned
-    if style == "compact" || (style == "any" && len(compact) < len(found)) { found = compact }
-    if style == "tight" || (style == "any" && len(tight) < len(found)) { found = tight }
-    if style == "aligned" { found = aligned }
+  }
 
-    seen := {}
-    for n in found {
-      if !seen[string(n)] {
-        seen[string(n)] = true
-        matches = append(matches, {begin: rows[n].at, end: rows[n].at + len(rows[n].text)})
-      }
+  found := aligned
+  if style == "compact" || (style == "any" && len(compact) < len(found)) { found = compact }
+  if style == "tight" || (style == "any" && len(tight) < len(found)) { found = tight }
+  if style == "aligned" { found = aligned }
+
+  seen := {}
+  for n in found {
+    if !seen[string(n)] {
+      seen[string(n)] = true
+      matches = append(matches, {begin: rows[n].at, end: rows[n].at + len(rows[n].text)})
     }
   }
 tests:

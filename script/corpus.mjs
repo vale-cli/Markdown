@@ -8,6 +8,7 @@
 //   node corpus.mjs [--rule MD013] [--show 5] path...
 //
 // markdownlint's own comments are ignored, as the style ignores them.
+// Pages that switch Vale off with a comment are left out.
 // It exits 0 whatever it finds: it is a measure, not a test.
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -41,7 +42,10 @@ function walk(path, out) {
 
 // The pages are copied to a folder of their own, so that no configuration
 // near them is read.
-const sources = args.flatMap((p) => walk(resolve(p), []));
+// A page that switches Vale off isn't held against the tool: the style
+// says nothing there by the author's own choice.
+const off = /<!--\s*vale\s+(off|[\w.]+\s*=\s*NO)\s*-->/;
+const sources = args.flatMap((p) => walk(resolve(p), [])).filter((p) => !off.test(readFileSync(p, "utf8")));
 const dir = mkdtempSync(join(tmpdir(), "corpus-"));
 mkdirSync(join(dir, "pages"));
 const pages = sources.map((src, i) => {

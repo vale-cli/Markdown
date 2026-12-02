@@ -7,7 +7,7 @@ level: warning
 # LineLengthTable's is: `LineLengthTableLabel[limit] = 100`.
 params:
   limit: 80
-scope: 'raw & doc(table)'
+scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'
 script: |
   text := import("text")
   matches := []
