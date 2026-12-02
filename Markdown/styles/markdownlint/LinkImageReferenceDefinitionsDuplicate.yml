@@ -6,6 +6,11 @@ nonword: true
 # A definition whose label an earlier one has, whatever its case. The
 # first is the one a link gets.
 scope: 'raw & link.definition.duplicate'
+# The fix takes out the line the definition opens on, as markdownlint's does.
+action:
+  name: remove
+  params:
+    - line
 tokens:
   - '\A(?!\[//\]:).'
 tests:

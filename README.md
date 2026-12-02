@@ -212,17 +212,14 @@ $ vale fix --apply docs
 
 Each fix is held to the tool's: `script/fix.mjs` has the tool fix a page
 with one rule, and the style with the rules that stand for it, and the two
-have to leave the same page. Thirty-six of the tools' rules are fixed so
-far:
+have to leave the same page. Thirty-nine of the tools' rules are fixed,
+which is every rule on by default that `markdownlint` has a fix for:
 
 `MD004`, `MD005`, `MD007`, `MD009`, `MD010`, `MD011`, `MD012`, `MD014`,
 `MD018`, `MD019`, `MD020`, `MD021`, `MD022`, `MD023`, `MD026`, `MD027`,
 `MD029`, `MD030`, `MD031`, `MD032`, `MD034`, `MD037`, `MD038`, `MD039`,
-`MD047`, `MD049`, `MD050`, `MD058`, and `rumdl`'s `MD062`, `MD064`,
+`MD047`, `MD049`, `MD050`, `MD051`, `MD053`, `MD058`, `MD060`, and `rumdl`'s `MD062`, `MD064`,
 `MD065`, `MD067`, `MD069`, `MD071`, `MD076`, and `MD077`.
-
-Not yet, where `markdownlint` has a fix: `MD051` (a fragment's case),
-`MD053` (a definition nothing uses), and `MD060` (a table's columns).
 
 One fix differs from `markdownlint`'s: the blank line it puts between a
 heading and a quotation beside it is `>`, and here it is empty.

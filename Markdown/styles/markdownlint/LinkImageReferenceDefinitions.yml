@@ -5,6 +5,11 @@ level: warning
 nonword: true
 # A definition no link on the page uses. `[//]: #` is a comment.
 scope: 'raw & link.definition.unused'
+# The fix takes out the line the definition opens on, as markdownlint's does.
+action:
+  name: remove
+  params:
+    - line
 tokens:
   - '(?<=\A\[)(?!//\])[^\]]+'
 tests:
