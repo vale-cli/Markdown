@@ -51,7 +51,7 @@ for (const s of SETTINGS) {
     out.push(`${s.ini ? "And a" : "A"} rule of your own, \`styles/House/${name}.yml\`:`, "", fence("yaml", body));
   }
   if (s.tail) out.push(`${s.ini || s.rules ? "And sections" : "Sections"} of their own, after \`[*.md]\`:`, "", fence("ini", s.tail));
-  if (s.asideWhy) out.push(`The two differ on one thing, where the style is right: ${s.asideWhy}.`, "");
+  if (s.asideWhy) out.push(`The two still differ on: ${s.asideWhy}.`, "");
 }
 
 writeFileSync(join(here, "..", "OPTIONS.md"), `${out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`);

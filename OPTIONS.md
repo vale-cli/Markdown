@@ -86,7 +86,7 @@ markdownlint.HeadingStyleSetextWithAtxClosed = YES
 markdownlint.UlStyle[prefer] = asterisk
 ```
 
-The two differ on one thing, where the style is right: a list micromark takes for a paragraph.
+The two still differ on: a list that doesn't start at 1, which micromark takes for a paragraph.
 
 ### MD004: `"style": "plus"`
 
@@ -94,7 +94,7 @@ The two differ on one thing, where the style is right: a list micromark takes fo
 markdownlint.UlStyle[prefer] = plus
 ```
 
-The two differ on one thing, where the style is right: a list micromark takes for a paragraph.
+The two still differ on: a list that doesn't start at 1, which micromark takes for a paragraph.
 
 ### MD004: `"style": "dash"`
 
@@ -165,7 +165,7 @@ tokens:
 markdownlint.NoTrailingSpaces[scope] = raw & ~comment
 ```
 
-The two differ on one thing, where the style is right: a comment written in a code block, which markdownlint empties before it reads the lines.
+The two still differ on: a comment written in a code block, which markdownlint empties before it reads the lines.
 
 ### MD009: `"list_item_empty_lines": true`
 
@@ -301,7 +301,7 @@ scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
 formula: width
 ```
 
-The two differ on one thing, where the style is right: a character markdownlint counts as two.
+The two still differ on: a character markdownlint counts as two.
 
 ### MD013: `"stern": true`
 
@@ -349,7 +349,7 @@ exceptions:
   - '^(?:[#>\s]*\s)?\S*$'
 ```
 
-The two differ on one thing, where the style is right: a link that ends an emphasis written over several lines, or a character markdownlint counts as two.
+The two still differ on: a link that ends an emphasis written over several lines, or a character markdownlint counts as two.
 
 ## MD022
 
@@ -490,7 +490,7 @@ tokens:
   - '^[ \t>]*\d+[.)](?! {2}\S)[ \t]+\S'
 ```
 
-The two differ on one thing, where the style is right: a list micromark takes for a paragraph.
+The two still differ on: a list that doesn't start at 1, which micromark takes for a paragraph.
 
 ### MD030: `"ul_multi": 3, "ol_multi": 2`
 
@@ -696,7 +696,7 @@ swap:
   github: GitHub
 ```
 
-The two differ on one thing, where the style is right: a name in or after an address.
+The two still differ on: a name in or after an address.
 
 ### MD044: `"names": ["JavaScript", "GitHub"], "code_blocks": false`
 
@@ -714,7 +714,7 @@ swap:
   github: GitHub
 ```
 
-The two differ on one thing, where the style is right: a name in or after an address.
+The two still differ on: a name in or after an address.
 
 ### MD044: `"names": ["JavaScript", "GitHub"], "html_elements": false`
 
@@ -732,7 +732,7 @@ swap:
   github: GitHub
 ```
 
-The two differ on one thing, where the style is right: a name in or after an address.
+The two still differ on: a name in or after an address.
 
 ## MD046
 
@@ -790,6 +790,8 @@ markdownlint.StrongStyle[prefer] = asterisk
 markdownlint.StrongStyle[prefer] = underscore
 ```
 
+The two still differ on: the far end of a strong written over several lines, which markdownlint reports too; a line with a dollar sign; an email address as the whole of a strong, which the style passes over.
+
 ## MD051
 
 ### MD051: `"ignore_case": true`
@@ -831,6 +833,8 @@ scope:
   - 'raw & link.collapsed.undefined'
   - 'raw & link.shortcut.undefined'
 ```
+
+The two still differ on: a label in an HTML block, an alert's label, and one that opens with a backslash or a caret.
 
 ### MD052: `"ignored_labels": ["x", "todo"]`
 

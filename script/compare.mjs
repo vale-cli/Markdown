@@ -31,6 +31,10 @@ for (const file of readdirSync(styles).sort()) {
     if (test.params?.headings) {
       options = { headings: test.params.headings.split(";").map((h) => h.trim()), match_case: test.params.match_case === "true" };
     }
+    // A parameter that stands for one of markdownlint's options.
+    if (test.params?.title_level) options = { level: Number(test.params.title_level) };
+    if (test.params?.allowed) options = { allowed_elements: test.params.allowed.split(",").map((e) => e.trim()) };
+    if (test.params?.br_spaces) options = { br_spaces: Number(test.params.br_spaces) };
     const config = { default: true, [rule.md]: options ?? true };
     const theirs = lint({ strings: { page: test.input }, config })
       .page.filter((e) => e.ruleNames[0] === rule.md)

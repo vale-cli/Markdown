@@ -36,10 +36,10 @@ tokens:
   - '\A(?!(?:${names})\z).+'
 `;
 
-// A numbered item after a blank line and a line of indented code opens a
-// list in goldmark, and by the CommonMark specification; micromark takes
-// it for a paragraph, so markdownlint sees no list there.
-const LIST = { apart: 12, asideWhy: "a list micromark takes for a paragraph" };
+// A numbered item that doesn't start at 1, after a line of indented code
+// or opening a quotation under a paragraph, opens a list in goldmark;
+// micromark takes it for a paragraph, so markdownlint sees no list there.
+const LIST = { apart: 14, asideWhy: "a list that doesn't start at 1, which micromark takes for a paragraph" };
 
 export const SETTINGS = [
   {
@@ -245,12 +245,27 @@ tokens:
   { md: "MD049", option: { style: "asterisk" }, ini: m(["EmphasisStyle[prefer] = asterisk"]) },
   { md: "MD049", option: { style: "underscore" }, ini: m(["EmphasisStyle[prefer] = underscore"]) },
   { md: "MD050", option: { style: "asterisk" }, ini: m(["StrongStyle[prefer] = asterisk"]) },
-  { md: "MD050", option: { style: "underscore" }, ini: m(["StrongStyle[prefer] = underscore"]) },
+  {
+    md: "MD050",
+    option: { style: "underscore" },
+    // markdownlint reports both ends of a strong written over several
+    // lines, the style where it opens; and the style reads `$` for math.
+    aside: { test: (line) => (line.match(/\*\*/g) ?? []).length % 2 === 1 || /\$|\*\*\S+@\S+\*\*/.test(line) },
+    asideWhy: "the far end of a strong written over several lines, which markdownlint reports too; a line with a dollar sign; an email address as the whole of a strong, which the style passes over",
+    ini: m(["StrongStyle[prefer] = underscore"]) },
 
   { md: "MD051", option: { ignore_case: true }, ini: m(["LinkFragments[ignorecase] = YES"]) },
   { md: "MD051", option: { ignored_pattern: "^fig-" }, ini: m(["LinkFragments = NO"]), rules: { LinkFragments: "extends: markdownlint.LinkFragments\nexceptions:\n  - top\n  - 'L\\d+.*'\n  - 'fig-.*'\n" } },
 
-  { md: "MD052", option: { shortcut_syntax: true }, ini: m(["ReferenceLinksImages = NO"]), rules: { ReferenceLinksImages: "extends: markdownlint.ReferenceLinksImages\nscope:\n  - 'raw & link.full.undefined'\n  - 'raw & link.collapsed.undefined'\n  - 'raw & link.shortcut.undefined'\n" } },
+  {
+    md: "MD052",
+    option: { shortcut_syntax: true },
+    // The style reports a label in an HTML block and an alert's after a
+    // table, which markdownlint passes over; markdownlint reports a
+    // label that opens with `^`, which the style takes for a footnote's.
+    aside: /^> \[!|<\/?code>|\[\\|\[\^/,
+    asideWhy: "a label in an HTML block, an alert's label, and one that opens with a backslash or a caret",
+    ini: m(["ReferenceLinksImages = NO"]), rules: { ReferenceLinksImages: "extends: markdownlint.ReferenceLinksImages\nscope:\n  - 'raw & link.full.undefined'\n  - 'raw & link.collapsed.undefined'\n  - 'raw & link.shortcut.undefined'\n" } },
   { md: "MD052", option: { ignored_labels: ["x", "todo"] }, ini: m(["ReferenceLinksImages = NO"]), rules: { ReferenceLinksImages: "extends: markdownlint.ReferenceLinksImages\nignorecase: true\ntokens:\n  - '\\A(?![\\s\\S]*\\[(?:x|todo)\\](?:\\[\\])?\\z)[\\s\\S]'\n" } },
 
   { md: "MD053", option: { ignored_definitions: ["//", "unused"] }, ini: m(["LinkImageReferenceDefinitions = NO"]), rules: { LinkImageReferenceDefinitions: "extends: markdownlint.LinkImageReferenceDefinitions\ntokens:\n  - '(?<=\\A\\[)(?!(?://|unused)\\])[^\\]]+'\n" } },
