@@ -19,6 +19,8 @@ script: |
     stack := []
     fenced := false
     blank := false
+    // The paragraph being read began short of its item's text.
+    under := false
     // A comment, HTML, or a footnote, until it ends: none is the item's text.
     comment := false
     html := false
@@ -51,6 +53,7 @@ script: |
       }
       if rest == "" {
         blank = true
+        under = false
         html = false
         note = false
         continue
@@ -63,11 +66,33 @@ script: |
         continue
       }
       if line_code[i] == 2 {
+        // A fence after a blank line, in from an item's marker and short of
+        // its text, is the item's all the same.
+        short := len(stack) > 0 ? stack[len(stack)-1] : undefined
+        if blank && short && n > short.indent && n < short.content {
+          // The fix moves the code with its fence, down to the closing one.
+          last := i
+          for last + 1 < len(lines) && line_code[last+1] == 1 { last++ }
+          if last + 1 < len(lines) && line_code[last+1] == 2 { last++ }
+          moved := []
+          for row in lines[i:last+1] {
+            body := text.trim_left(row, " ")
+            // Each line as much further in, and none short of the item's text.
+            to := len(row) - len(body) + short.content - n
+            moved = append(moved, text.trim_space(row) == "" ? row : text.repeat(" ", to < short.content ? short.content : to) + body)
+          }
+          matches = append(matches, {begin: at, end: line_starts[last] + len(lines[last]), fix: text.join(moved, "\n")})
+        }
         // A fence that is not far enough in ends the items above it.
         for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
         fenced = true
         blank = false
+        under = false
         continue
+      }
+      // A quotation short of an item's text is outside the item, and ends it.
+      if text.has_prefix(rest, ">") {
+        for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
       }
       top := len(stack) > 0 ? stack[len(stack)-1] : undefined
       // A quotation that is not inside an item, and all it holds.
@@ -82,6 +107,7 @@ script: |
         // A task's text may be lined up with what follows its box.
         task := content < len(line) && text.re_match("^\\[[ xX]\\] ", line[content:]) ? content + 4 : content
         stack = append(stack, {indent: n, content: content, task: task})
+        under = false
       } else {
         if blank {
           for len(stack) > 0 && n <= stack[len(stack)-1].indent { stack = stack[:len(stack)-1] }
@@ -90,7 +116,7 @@ script: |
         if top && !text.has_prefix(rest, "#") && !text.has_prefix(rest, "<!--") && n > top.indent {
           // Further in by four or more is code, but only after a blank line.
           over := n > top.content && n != top.task && (n < top.content + 4 || !blank)
-          under := blank && n < top.content
+          under = (blank || under) && n < top.content
           // The fix is the line, as far in as the item's text.
           if over || under {
             matches = append(matches, {begin: at, end: at + len(written), fix: text.repeat(" ", top.content) + rest})
