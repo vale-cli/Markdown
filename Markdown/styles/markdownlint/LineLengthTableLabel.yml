@@ -13,12 +13,16 @@ scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'
 script: |
   text := import("text")
   matches := []
-  // A table with no label that isn't a link has no row to report.
-  labels := false
+  // The table's labels, as Vale found them: a label on its own says
+  // whether the page defines it. A table with none that isn't a link has
+  // no row to report.
+  labels := []
+  bare := false
   for s in spans {
-    if s.kind == "link.shortcut.undefined" { labels = true; break }
+    if s.kind == "link.shortcut.undefined" { bare = true; labels = append(labels, s) }
+    if s.kind == "link.shortcut.defined" { labels = append(labels, s) }
   }
-  if labels {
+  if bare {
     // What LineLengthTable takes for a link, in what is not code.
     link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
     code := text.re_compile("`[^`]*`")
@@ -41,11 +45,9 @@ script: |
       // The link is looked for before the width is measured: it is the
       // quicker to rule a row out by.
       if len(line) <= limit || link.match(code.replace(line, "")) || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) { continue }
-      // `spans` is what the table holds, as Vale found it: a label on its own
-      // says whether the page defines it.
       label := false
       linked := false
-      for s in spans {
+      for s in labels {
         if s.begin < line_starts[i] || s.begin >= line_starts[i] + len(line) { continue }
         if s.kind == "link.shortcut.defined" { linked = true }
         if s.kind == "link.shortcut.undefined" && text.re_match("[^\\]\\sxX]", scope[s.begin+1:s.end-1]) { label = true }
