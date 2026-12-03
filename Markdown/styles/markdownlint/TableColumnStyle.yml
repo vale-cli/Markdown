@@ -11,181 +11,48 @@ params:
 script: |
   text := import("text")
   matches := []
-  rows := []
+  // `rows` is the table a row at a time: each one's `pipes` are the columns
+  // its pipes are shown in, and its `gaps` the spaces beside each of them.
+  // A row is in a list once for each pipe that breaks the style.
   aligned := []
   compact := []
   tight := []
-  // A table of one-byte characters with no pipe escaped and no quote
-  // mark is read a cell at a time, which a long one needs.
-  simple := !text.contains(scope, "\\|") && !text.contains(scope, "\t") && !text.re_match("[^\\x00-\\x7F]|(?m)^ *>", scope)
-  if simple {
-    pos := 0
-    header := {}
-    for n, line in text.split(scope, "\n") {
-      cells := text.split(text.trim_right(line, " "), "|")
-      rows = append(rows, {text: line, at: pos, cells: cells})
-      pos += len(line) + 1
-      // Aligned: each pipe of a row under a pipe of the header.
-      col := 0
-      left := n == 0 ? header : copy(header)
-      count := len(header)
-      for k := 0; k < len(cells) - 1; k++ {
-        col += len(cells[k])
-        at := string(col)
-        if n == 0 {
-          header[at] = true
-        } else if count > 0 {
-          if left[at] { left[at] = false; count-- } else { aligned = append(aligned, n) }
-        }
-        col++
-      }
-    }
-    // Compact: one space either side of a pipe. Tight: none.
-    if len(aligned) > 0 || style == "compact" || style == "tight" {
-      for n, row in rows {
-        cells := row.cells
-        last := len(cells) - 1
-        for k := 0; k < last; k++ {
-          if k > 0 || text.trim_space(cells[0]) != "" {
-            gap := len(cells[k]) - len(text.trim_right(cells[k], " "))
-            if gap != 1 { compact = append(compact, n) }
-            if gap > 0 { tight = append(tight, n) }
-          }
-          if k + 1 < last || cells[last] != "" {
-            gap := len(cells[k+1]) - len(text.trim_left(cells[k+1], " "))
-            if gap != 1 { compact = append(compact, n) }
-            if gap > 0 { tight = append(tight, n) }
-          }
-        }
-      }
-    }
-  } else {
-    space := func(c) { return c == ' ' || c == '\t' }
-    // A string is indexed by character and measured in bytes.
-    chars := func(s) { n := 0; for !is_undefined(s[n]) { n++ }; return n }
 
-    // The rows, each from its first character, and where each is in the block.
-    pos := 0
-    for line in text.split(scope, "\n") {
-      lead := 0
-      for space(line[lead]) || line[lead] == '>' { lead++ }
-      rows = append(rows, {text: line, lead: lead, at: pos, size: chars(line)})
-      pos += len(line) + 1
+  // Aligned: each pipe of a row under a pipe of the header, for as many
+  // pipes as the header has.
+  header := {}
+  for col in rows[0].pipes { header[string(col)] = true }
+  for n, row in rows {
+    left := len(header)
+    for col in row.pipes {
+      if left == 0 { break }
+      if header[string(col)] { left-- } else { aligned = append(aligned, n) }
     }
-
-    // The pipes that divide a row's cells: every one but an escaped one.
-    dividers := func(row) {
-      out := []
-      for i := row.lead; i < row.size; i++ {
-        if row.text[i] == '\\' { i++ } else if row.text[i] == '|' { out = append(out, i) }
-      }
-      return out
-    }
-
-    // The column a character is shown in: a CJK character or an emoji is
-    // two columns wide, and a joiner none.
-    wide := func(c) {
-      n := int(c)
-      if n < 0x1100 { return 1 }
-      if n == 0x200B || n == 0x200D || (n >= 0x0300 && n <= 0x036F) { return 0 }
-      if n == 0xFE0F { return 1 }
-      if (n >= 0x1100 && n <= 0x115F) || (n >= 0x2E80 && n <= 0xA4CF) || (n >= 0xAC00 && n <= 0xD7A3) ||
-         (n >= 0xF900 && n <= 0xFAFF) || (n >= 0xFE30 && n <= 0xFE4F) || (n >= 0xFF00 && n <= 0xFF60) ||
-         (n >= 0xFFE0 && n <= 0xFFE6) || (n >= 0x1F300 && n <= 0x1FAFF) || n == 0x2705 || n == 0x274C ||
-         n == 0x274E || n == 0x2728 || n == 0x2B50 || n == 0x2B55 || (n >= 0x2753 && n <= 0x2755) || n == 0x2757 ||
-         (n >= 0x2795 && n <= 0x2797) || n == 0x26A1 || n == 0x26D4 || n == 0x231A || n == 0x231B { return 2 }
-      return 1
-    }
-    shown := func(row) {
-      out := []
-      col := 0
-      cut := dividers(row)
-      next := 0
-      for i := 0; i < row.size && next < len(cut); i++ {
-        if i == cut[next] { out = append(out, col); next++ }
-        col += wide(row.text[i])
-      }
-      return out
-    }
-
-    // Aligned: each pipe of a row under a pipe of the header.
-    header := shown(rows[0])
-    for n := 1; n < len(rows); n++ {
-      left := {}
-      count := len(header)
-      for c in header { left[string(c)] = true }
-      for c in shown(rows[n]) {
-        if count > 0 {
-          if left[string(c)] { left[string(c)] = false; count-- } else { aligned = append(aligned, n) }
-        }
-      }
-    }
-
-    // Compact: one space either side of a pipe. Tight: none.
-    if len(aligned) > 0 || style == "compact" || style == "tight" {
-      for n, row in rows {
-        line := text.trim_right(row.text, " \t")
-        end := chars(line)
-        for i in dividers(row) {
-          if i > row.lead {
-            j := i
-            for j > row.lead && space(line[j-1]) { j-- }
-            if j < i {
-              if i - j != 1 { compact = append(compact, n) }
-              tight = append(tight, n)
-            } else {
-              compact = append(compact, n)
-            }
-          }
-          if i + 1 < end {
-            j := i + 1
-            for j < end && space(line[j]) { j++ }
-            if j > i + 1 {
-              if j - i - 1 != 1 { compact = append(compact, n) }
-              tight = append(tight, n)
-            } else {
-              compact = append(compact, n)
-            }
-          }
-        }
-      }
-    }
-
   }
 
+  // Compact: one space either side of a pipe. Tight: none.
+  if len(aligned) > 0 || style == "compact" || style == "tight" {
+    for n, row in rows {
+      for gap in row.gaps {
+        if gap != 1 { compact = append(compact, n) }
+        if gap > 0 { tight = append(tight, n) }
+      }
+    }
+  }
+
+  // Held to no one style, a table is read as the one it breaks least.
   found := aligned
   pad := undefined
   if style == "compact" || (style == "any" && len(compact) < len(found)) { found = compact; pad = " " }
   if style == "tight" || (style == "any" && len(tight) < len(found)) { found = tight; pad = "" }
   if style == "aligned" { found = aligned; pad = undefined }
 
-  // A row's cells, where its pipes divide it: an escaped pipe divides nothing.
-  parts := func(row) {
-    line := text.trim_right(row.text, " \t")
-    out := []
-    cell := ""
-    for i := 0; !is_undefined(line[i]); i++ {
-      c := line[i]
-      if c == '\\' {
-        cell += string(c)
-        i++
-        if !is_undefined(line[i]) { cell += string(line[i]) }
-      } else if c == '|' {
-        out = append(out, cell)
-        cell = ""
-      } else {
-        cell += string(c)
-      }
-    }
-    return append(out, cell)
-  }
   // The row with its pipes spaced one way: the fix where the table is held
   // to `compact` or `tight`. Lining pipes up is the author's to do.
   spaced := func(row) {
-    cells := is_undefined(row.cells) ? parts(row) : row.cells
-    last := len(cells) - 1
+    last := len(row.cells) - 1
     line := ""
-    for k, cell in cells {
+    for k, cell in row.cells {
       if k == 0 {
         line += text.trim(cell, " \t>") == "" ? cell : text.trim_right(cell, " \t") + pad
       } else if k == last {
@@ -199,17 +66,14 @@ script: |
     return line + row.text[len(text.trim_right(row.text, " \t")):]
   }
 
-  seen := {}
+  prev := -1
   for n in found {
-    if !seen[string(n)] {
-      seen[string(n)] = true
-      at := rows[n].at
-      if is_undefined(pad) {
-        matches = append(matches, {begin: at, end: at + len(rows[n].text)})
-      } else {
-        matches = append(matches, {begin: at, end: at + len(rows[n].text), fix: spaced(rows[n])})
-      }
-    }
+    if n == prev { continue }
+    prev = n
+    row := rows[n]
+    match := {begin: row.at, end: row.at + len(row.text)}
+    if !is_undefined(pad) { match.fix = spaced(row) }
+    matches = append(matches, match)
   }
 tests:
   - name: fires

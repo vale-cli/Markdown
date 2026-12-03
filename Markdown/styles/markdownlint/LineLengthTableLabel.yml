@@ -13,43 +13,45 @@ scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'
 script: |
   text := import("text")
   matches := []
-  // What LineLengthTable takes for a link, in what is not code.
-  link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
-  code := text.re_compile("`[^`]*`")
-  plain := text.re_compile("^[\\x00-\\x7F]*$")
-  // How far along the line its last word starts, in characters.
-  wrap := func(line) {
-    at := text.last_index_any(line, " \t")
-    if at < 0 { return 0 }
-    upto := at == len(line) - 1 ? line : line[:at]
-    // One byte a character, unless the line has others: counted then.
-    n := len(upto)
-    if !plain.match(upto) {
-      n = 0
-      for c in upto { n++ }
-    }
-    return at == len(line) - 1 ? n : n + 2
-  }
-  whole := text.trim(string(stern), "\"`") == "true"
   // A table with no label that isn't a link has no row to report.
   labels := false
   for s in spans {
     if s.kind == "link.shortcut.undefined" { labels = true; break }
   }
-  for i, line in (labels ? lines : []) {
-    // The link is looked for before the width is measured: it is the
-    // quicker to rule a row out by.
-    if len(line) <= limit || link.match(code.replace(line, "")) || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) { continue }
-    // `spans` is what the table holds, as Vale found it: a label on its own
-    // says whether the page defines it.
-    label := false
-    linked := false
-    for s in spans {
-      if s.begin < line_starts[i] || s.begin >= line_starts[i] + len(line) { continue }
-      if s.kind == "link.shortcut.defined" { linked = true }
-      if s.kind == "link.shortcut.undefined" && text.re_match("[^\\]\\sxX]", scope[s.begin+1:s.end-1]) { label = true }
+  if labels {
+    // What LineLengthTable takes for a link, in what is not code.
+    link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
+    code := text.re_compile("`[^`]*`")
+    plain := text.re_compile("^[\\x00-\\x7F]*$")
+    // How far along the line its last word starts, in characters.
+    wrap := func(line) {
+      at := text.last_index_any(line, " \t")
+      if at < 0 { return 0 }
+      upto := at == len(line) - 1 ? line : line[:at]
+      // One byte a character, unless the line has others: counted then.
+      n := len(upto)
+      if !plain.match(upto) {
+        n = 0
+        for c in upto { n++ }
+      }
+      return at == len(line) - 1 ? n : n + 2
     }
-    if label && !linked { matches = append(matches, {line: i}) }
+    whole := text.trim(string(stern), "\"`") == "true"
+    for i, line in lines {
+      // The link is looked for before the width is measured: it is the
+      // quicker to rule a row out by.
+      if len(line) <= limit || link.match(code.replace(line, "")) || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) { continue }
+      // `spans` is what the table holds, as Vale found it: a label on its own
+      // says whether the page defines it.
+      label := false
+      linked := false
+      for s in spans {
+        if s.begin < line_starts[i] || s.begin >= line_starts[i] + len(line) { continue }
+        if s.kind == "link.shortcut.defined" { linked = true }
+        if s.kind == "link.shortcut.undefined" && text.re_match("[^\\]\\sxX]", scope[s.begin+1:s.end-1]) { label = true }
+      }
+      if label && !linked { matches = append(matches, {line: i}) }
+    }
   }
 tests:
   - name: fires
