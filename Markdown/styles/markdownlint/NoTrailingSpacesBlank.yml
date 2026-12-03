@@ -7,7 +7,7 @@ level: warning
 # left, as in NoTrailingSpaces.
 # `br_spaces` is how many spaces a line break is written with.
 params:
-  br_spaces: "2"
+  br_spaces: 2
 scope: raw
 script: |
   text := import("text")
@@ -41,7 +41,7 @@ script: |
       line := lines[i]
       if line_code[i] == 1 { continue }
       trailing := len(line) - len(text.trim_right(line, " \t"))
-      if trailing == 0 || trailing == int(text.trim(string(br_spaces), "\"`")) { continue }
+      if trailing == 0 || trailing == br_spaces { continue }
       // A fence's own line, or a line of nothing but a quotation's `>`.
       if line_code[i] == 2 || text.trim(line, " \t>") == "" {
         matches = append(matches, {begin: line_starts[i], end: line_starts[i] + len(line)})

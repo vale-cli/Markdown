@@ -2,10 +2,7 @@ extends: existence
 message: "Take the formatting out of this heading."
 link: https://rumdl.dev/md093/
 level: warning
-nonword: true
 scope: 'raw & doc(:heading:has(em, strong, code, del))'
-tokens:
-  - '\A.'
 tests:
   - name: fires
     input: "# A **bold** title\n\n## A `code` one\n\n## Plain\n"

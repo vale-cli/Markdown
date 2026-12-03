@@ -2,10 +2,7 @@ extends: existence
 message: "Start the page with a top-level heading, or give it a title in the front matter."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md041.md
 level: warning
-nonword: true
 scope: 'raw & doc(body > :first-child:not(section):not(.frontmatter)::first-line, body > section:first-child > :first-child:not(h1)::first-line, body > .frontmatter + :not(section)::first-line, body > .frontmatter + section > :first-child:not(h1)::first-line)'
-tokens:
-  - '\A.'
 tests:
   - name: fires
     input: "Text first.\n\n# Title\n"

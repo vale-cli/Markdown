@@ -2,11 +2,8 @@ extends: existence
 message: "Write this link another way: not as an address in angle brackets."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
 level: warning
-nonword: true
 # `<https://example.com>`, and an email address written the same way.
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, :heading) & ~doc(pre) & link.autolink'
-tokens:
-  - '\A.'
 tests:
   - name: fires
     input: "See <https://example.com> for more.\n"

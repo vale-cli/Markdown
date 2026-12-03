@@ -2,10 +2,7 @@ extends: existence
 message: "Leave out the rule: the heading under it divides the page."
 link: https://rumdl.dev/md090/
 level: warning
-nonword: true
 scope: 'raw & doc(hr:has(+ section))'
-tokens:
-  - '\A.'
 tests:
   - name: fires
     input: "Text.\n\n---\n\n## Heading\n"

@@ -31,7 +31,7 @@ script: |
     skip(end + 3)
   }
   html := text.re_compile("^<[A-Za-z][^\\n]*")
-  if html.match(rest) && !text.re_match("^<[Hh]" + text.trim(string(title_level), "\"`") + "[\\s>]", rest) {
+  if html.match(rest) && !text.re_match("^<[Hh]" + string(title_level) + "[\\s>]", rest) {
     m := html.find(rest)
     matches = append(matches, {begin: at, end: at + len(m[0][0].text)})
   }

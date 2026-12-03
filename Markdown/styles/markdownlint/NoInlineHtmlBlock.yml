@@ -7,13 +7,13 @@ level: warning
 # `allowed` is the elements a project lets through, with a comma between
 # them.
 params:
-  allowed: ""
+  allowed: []
 scope: 'raw & ~doc(body)'
 script: |
   text := import("text")
   matches := []
   allow := {}
-  for name in text.split(text.trim(string(allowed), "\"`"), ",") { allow[text.to_lower(text.trim_space(name))] = true }
+  for name in allowed { allow[text.to_lower(name)] = true }
   named := text.re_compile("^<([A-Za-z][A-Za-z0-9-]*)")
   if text.contains(scope, "<") {
     tag := text.re_compile("<[A-Za-z][A-Za-z0-9-]*(?:\\s+[^\\s\"'<>/=]+(?:\\s*=\\s*(?:\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s\"'<>=`]+))?)*\\s*/?>")

@@ -8,7 +8,7 @@ level: warning
 #
 #   markdownlint.NoHardTabsOutsideCode[languages] = go, makefile
 params:
-  languages: ""
+  languages: []
 scope: raw
 script: |
   text := import("text")
@@ -16,9 +16,7 @@ script: |
   if text.contains(scope, "\t") {
     info := text.re_compile("^[ \t>]*(?:(?:[-*+]|[0-9]{1,9}[.)])[ \t]+)*(?:`{3,}|~{3,})[ \t]*([^\\s`]*)")
     passed := {}
-    for name in text.split(text.trim(string(languages), "\""), ",") {
-      if text.trim_space(name) != "" { passed[text.to_lower(text.trim_space(name))] = true }
-    }
+    for name in languages { passed[text.to_lower(name)] = true }
     every := len(passed) == 0
     // Indented code: the lines of a code block that opens with no fence.
     indented := {}

@@ -8,7 +8,7 @@ level: warning
 # `stern` is markdownlint's option: a row is measured to its end.
 params:
   limit: 80
-  stern: "false"
+  stern: false
 scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'
 script: |
   text := import("text")
@@ -40,11 +40,10 @@ script: |
       }
       return at == len(line) - 1 ? n : n + 2
     }
-    whole := text.trim(string(stern), "\"`") == "true"
     for i, line in lines {
       // The link is looked for before the width is measured: it is the
       // quicker to rule a row out by.
-      if len(line) <= limit || link.match(code.replace(line, "")) || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) { continue }
+      if len(line) <= limit || link.match(code.replace(line, "")) || (stern ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) { continue }
       label := false
       linked := false
       for s in labels {

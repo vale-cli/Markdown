@@ -12,18 +12,15 @@ level: warning
 # counts when `match_case` is `true`. A page that stops short of the
 # outline is reported at its end.
 params:
-  headings: ""
-  match_case: "false"
+  headings: []
+  match_case: false
 scope: raw
 script: |
   text := import("text")
   matches := []
-  want := []
-  for h in text.split(text.trim(headings, "\"`"), ";") {
-    if text.trim_space(h) != "" { want = append(want, text.trim_space(h)) }
-  }
+  want := headings
   if len(want) > 0 {
-    fold := func(s) { return string(match_case) == "true" ? s : text.to_lower(s) }
+    fold := func(s) { return match_case ? s : text.to_lower(s) }
     i := 0
     next := func() { i++; return i <= len(want) ? want[i-1] : "[None]" }
     open := false
