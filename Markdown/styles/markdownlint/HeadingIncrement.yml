@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md001.md
 level: warning
 # `heading_level` is a heading's level, and `heading_prev` the level of the
 # heading before it on the page: 0 for the page's first.
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 formula: heading_prev > 0 && heading_level > heading_prev + 1
 tests:
   - name: fires

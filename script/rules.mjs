@@ -59,7 +59,6 @@ export const RULES = {
   HrStyleUnderscores: { md: "MD035", options: {"style": "___"}, off: true },
   NoEmphasisAsHeading: { md: "MD036" },
   NoSpaceInEmphasis: { md: "MD037" },
-  NoSpaceInEmphasisTable: { md: "MD037" },
   NoSpaceInCode: { md: "MD038" },
   NoSpaceInLinks: { md: "MD039" },
   FencedCodeLanguage: { md: "MD040" },

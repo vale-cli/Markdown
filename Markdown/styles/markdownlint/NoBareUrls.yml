@@ -7,7 +7,7 @@ nonword: true
 # where each is text, as far as GitHub takes it: not the full stop or the
 # bracket that ends the sentence it is in. Not in code, a comment, a link, or a tag and what it
 # holds on its line.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~comment & ~link & ~html & ~math'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, :heading) & ~doc(pre) & ~code & ~comment & ~link & ~html & ~math'
 # The tag is looked for after the address, which holds no `<`: looked for
 # first, it was read back to the line's start at every word.
 tokens:

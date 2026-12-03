@@ -3,7 +3,7 @@ message: "Shorten this heading: it runs past the limit."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
 level: warning
 # markdownlint lets a heading with a link or an image in it run long.
-scope: 'raw & doc(h1:not(:has(a, img)), h2:not(:has(a, img)), h3:not(:has(a, img)), h4:not(:has(a, img)), h5:not(:has(a, img)), h6:not(:has(a, img)))'
+scope: 'raw & doc(:heading:not(:has(a, img)))'
 formula: wrap
 max: 80
 tests:

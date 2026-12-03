@@ -3,7 +3,7 @@ message: "Start a heading at the margin."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md023.md
 level: warning
 nonword: true
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6) & ~doc(li)'
+scope: 'raw & doc(:heading) & ~doc(li)'
 tokens:
   - '^[ \t]+#'
 action:

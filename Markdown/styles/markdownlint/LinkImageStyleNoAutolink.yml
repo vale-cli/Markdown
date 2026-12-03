@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
 level: warning
 nonword: true
 # `<https://example.com>`, and an email address written the same way.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & link.autolink'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, :heading) & ~doc(pre) & link.autolink'
 tokens:
   - '\A.'
 tests:

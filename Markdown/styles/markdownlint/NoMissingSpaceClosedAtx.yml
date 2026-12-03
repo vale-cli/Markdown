@@ -6,7 +6,7 @@ nonword: true
 # A heading closed with hashes and no space inside them, which Markdown
 # reads as a paragraph, or as part of the heading's text: `#Heading#`,
 # `# Heading#`.
-scope: 'raw & doc(p, h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(p, :heading)'
 tokens:
   - '^#+[^#\s\\](?:[^#\n]*[^#\s\\])?[ \t]*#+[ \t]*$'
   - '^#+[ \t]+[^#\s](?:[^#\n]*[^#\s\\])?#+[ \t]*$'

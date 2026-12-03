@@ -3,7 +3,7 @@ message: "Take the formatting out of this heading."
 link: https://rumdl.dev/md093/
 level: warning
 nonword: true
-scope: 'raw & doc(h1:has(em, strong, code, del), h2:has(em, strong, code, del), h3:has(em, strong, code, del), h4:has(em, strong, code, del), h5:has(em, strong, code, del), h6:has(em, strong, code, del))'
+scope: 'raw & doc(:heading:has(em, strong, code, del))'
 tokens:
   - '\A.'
 tests:

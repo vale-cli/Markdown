@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md021.md
 level: warning
 nonword: true
 # A heading closed with hashes, with more than one space inside either.
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 tokens:
   - '^[ \t]*#+[ \t]{2,}(?=\S[^\n]*[ \t]#+[ \t]*$)'
   - '(?<=^[ \t]*#+[ \t]+\S[^\n]*)(?<=\S)[ \t]{2,}#+[ \t]*$'

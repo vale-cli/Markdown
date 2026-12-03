@@ -12,7 +12,7 @@ nonword: true
 # The match is the whole span, so that the fix has both its ends: one
 # space at each where one end had one and the other more, and none where
 # neither end was right.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & code'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, :heading) & ~doc(pre) & code'
 tokens:
   - '\A`+(?=\s*[ \t]+\S)(?!\s+`+\z)(?:(?=[ \n]\s[\s\S]*[ \n]`+\z)|(?![ \n][\s\S]*[ \n]`+\z)(?!\s`))[\s\S]*\z'
   - '\A[\s\S]*?(?<=\S[ \t]+\s*)(?<!\A`+\s+)(?:(?<=\A`+[ \n][\s\S]*\s[ \n])|(?<!\A`+[ \n][\s\S]*[ \n])(?<!`\s))`+\z'

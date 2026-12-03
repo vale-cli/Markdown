@@ -6,7 +6,7 @@ nonword: true
 # The way a page writes it first is the one it keeps.
 first: true
 # One way of writing headings on a page, whichever it uses first.
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 either:
   '^[ \t]*#': '^.*\n[ \t]*(?:=+|-+)[ \t]*$'
   '^[ \t]*#+[ \t](?!.*[ \t]#+[ \t]*$)': '^[ \t]*#+[ \t].*[ \t]#+[ \t]*$'

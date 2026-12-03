@@ -3,7 +3,7 @@ message: "Close a heading with '#'s."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md003.md
 level: warning
 nonword: true
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 tokens:
   - '^.*\n[ \t]*(?:=+|-+)[ \t]*$'
   - '^[ \t>]*#+[ \t](?!.*[ \t]#+[ \t]*$).*$'

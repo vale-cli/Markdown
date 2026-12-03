@@ -3,7 +3,7 @@ message: "Put one space after the '#' of a heading."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md019.md
 level: warning
 nonword: true
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 tokens:
   # Not a heading closed with hashes: that is MD021.
   - '^[ \t]*#+[ \t]{2,}\S(?![^\n]*[ \t]#+[ \t]*$)'

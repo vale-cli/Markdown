@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md024.md
 level: warning
 # `heading_seen_beside` is how many headings above this one say the same
 # and stand beside it, under the same heading.
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 formula: heading_seen_beside > 0
 tests:
   - name: fires

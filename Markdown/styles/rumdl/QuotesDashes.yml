@@ -4,7 +4,7 @@ link: https://rumdl.dev/md088/
 level: warning
 nonword: true
 # Quotes, as rumdl has it by default. Add the dashes in a rule of your own.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, :heading) & ~doc(pre) & ~code'
 tokens:
   - '[“”‘’]'
 tests:

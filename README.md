@@ -82,7 +82,7 @@ can be set to check in more than one way, it is several rules here:
 | `MD034` | `no-bare-urls` | `NoBareUrls` |
 | `MD035` | `hr-style` | `HrStyle`, `HrStyleAsterisks` (off), `HrStyleDashes` (off), `HrStyleUnderscores` (off) |
 | `MD036` | `no-emphasis-as-heading` | `NoEmphasisAsHeading` |
-| `MD037` | `no-space-in-emphasis` | `NoSpaceInEmphasis`, `NoSpaceInEmphasisTable` |
+| `MD037` | `no-space-in-emphasis` | `NoSpaceInEmphasis` |
 | `MD038` | `no-space-in-code` | `NoSpaceInCode` |
 | `MD039` | `no-space-in-links` | `NoSpaceInLinks` |
 | `MD040` | `fenced-code-language` | `FencedCodeLanguage` |
@@ -288,7 +288,13 @@ A rule that should pass over inline code says so in its scope, with
 `~link`, `~url` (where a link goes) and `~html` (a tag) do the same.
 Without the `~`, each is what the rule reads: `raw & code` is every code
 span, `raw & url` where every link goes, and `raw & link.inline` every link
-written `[text](to)`.
+written `[text](to)`. `raw & delimiter` is every pair of emphasis markers
+that made no emphasis, `* like this *`, from the first to the second: the
+parser left them as text, so a rule about them reads the pair and needs no
+pattern to find it.
+
+In `doc(...)`, `:heading` is a heading of any level, and `:is(p, li)` any
+of a group: `doc(:heading:has(em))`, `doc(blockquote :is(p, table))`.
 
 A `script` rule that works a line at a time reads `lines`, `line_starts`,
 `line_code`, and `fences` without declaring them: Vale fills them in, the

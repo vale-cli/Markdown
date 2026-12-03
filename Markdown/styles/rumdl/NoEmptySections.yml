@@ -3,7 +3,7 @@ message: "Put something under this heading before the next one."
 link: https://rumdl.dev/md082/
 level: warning
 nonword: true
-scope: 'raw & doc(h1:only-child, h1:has(+ section), h2:only-child, h2:has(+ section), h3:only-child, h3:has(+ section), h4:only-child, h4:has(+ section), h5:only-child, h5:has(+ section), h6:only-child, h6:has(+ section))'
+scope: 'raw & doc(:heading:is(:only-child, :has(+ section)))'
 tokens:
   - '\A.'
 tests:

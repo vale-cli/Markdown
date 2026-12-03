@@ -4,7 +4,7 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md054.md
 level: warning
 nonword: true
 # `[text](address)`, and an image written the same way.
-scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & link.inline'
+scope: 'raw & doc(p, li, table, dd, dt, blockquote, :heading) & ~doc(pre) & link.inline'
 # One that goes nowhere, `[text]()`, is passed over, as markdownlint passes it.
 tokens:
   - '\A(?![\s\S]*\]\(\)\z).'

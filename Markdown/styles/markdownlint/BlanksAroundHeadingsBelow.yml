@@ -2,7 +2,7 @@ extends: metric
 message: "Put a blank line after a heading."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md022.md
 level: warning
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 formula: blank_after
 min: 1
 condition: last == 0

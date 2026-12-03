@@ -3,7 +3,7 @@ message: "Another heading on the page has the same text."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md024.md
 level: warning
 # `heading_seen` is how many headings above this one say the same.
-scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'
+scope: 'raw & doc(:heading)'
 formula: heading_seen > 0
 tests:
   - name: fires
