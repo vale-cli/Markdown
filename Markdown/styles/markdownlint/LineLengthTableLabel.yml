@@ -16,17 +16,30 @@ script: |
   // What LineLengthTable takes for a link, in what is not code.
   link := text.re_compile("\\]\\(|\\]\\[|<https?:|https?://|www\\.")
   code := text.re_compile("`[^`]*`")
+  plain := text.re_compile("^[\\x00-\\x7F]*$")
   // How far along the line its last word starts, in characters.
   wrap := func(line) {
     at := text.last_index_any(line, " \t")
     if at < 0 { return 0 }
-    n := 0
-    for c in (at == len(line) - 1 ? line : line[:at]) { n++ }
+    upto := at == len(line) - 1 ? line : line[:at]
+    // One byte a character, unless the line has others: counted then.
+    n := len(upto)
+    if !plain.match(upto) {
+      n = 0
+      for c in upto { n++ }
+    }
     return at == len(line) - 1 ? n : n + 2
   }
   whole := text.trim(string(stern), "\"`") == "true"
-  for i, line in lines {
-    if len(line) <= limit || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) || link.match(code.replace(line, "")) { continue }
+  // A table with no label that isn't a link has no row to report.
+  labels := false
+  for s in spans {
+    if s.kind == "link.shortcut.undefined" { labels = true; break }
+  }
+  for i, line in (labels ? lines : []) {
+    // The link is looked for before the width is measured: it is the
+    // quicker to rule a row out by.
+    if len(line) <= limit || link.match(code.replace(line, "")) || (whole ? text.re_match("^(?:[#>\\s]*\\s)?\\S*$", line) : wrap(line) <= limit) { continue }
     // `spans` is what the table holds, as Vale found it: a label on its own
     // says whether the page defines it.
     label := false

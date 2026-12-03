@@ -12,10 +12,33 @@ scope: raw
 script: |
   text := import("text")
   matches := []
-  if text.contains(scope, " \n") || text.contains(scope, "\t\n") {
-    // `lines` is the page's lines, `line_starts` where each starts, and
-    // `line_code` 1 for a line inside fenced code and 2 for a fence's own.
-    for i, line in lines {
+  // Each line that ends in spaces is found first, by its last space and
+  // the line's end, and its number worked out from where that is: a page
+  // has few, and thousands of lines.
+  // `lines` is the page's lines, `line_starts` where each starts, and
+  // `line_code` 1 for a line inside fenced code and 2 for a fence's own.
+  ends := []
+  for needle in [" \n", "\t\n"] {
+    pos := 0
+    for {
+      k := text.index(scope[pos:], needle)
+      if k < 0 { break }
+      ends = append(ends, pos + k)
+      pos += k + 2
+    }
+  }
+  if text.has_suffix(scope, " ") || text.has_suffix(scope, "\t") { ends = append(ends, len(scope) - 1) }
+  if len(ends) > 0 {
+    count := len(line_starts)
+    for at in ends {
+      lo := 0
+      hi := count - 1
+      for lo < hi {
+        mid := (lo + hi + 1) / 2
+        if line_starts[mid] <= at { lo = mid } else { hi = mid - 1 }
+      }
+      i := lo
+      line := lines[i]
       if line_code[i] == 1 { continue }
       trailing := len(line) - len(text.trim_right(line, " \t"))
       if trailing == 0 || trailing == int(text.trim(string(br_spaces), "\"`")) { continue }
