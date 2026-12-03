@@ -8,10 +8,12 @@ nonword: true
 # bracket that ends the sentence it is in. Not in code, a comment, a link, or a tag and what it
 # holds on its line.
 scope: 'raw & doc(p, li, table, dd, dt, blockquote, h1, h2, h3, h4, h5, h6) & ~doc(pre) & ~code & ~comment & ~link & ~html & ~math'
+# The tag is looked for after the address, which holds no `<`: looked for
+# first, it was read back to the line's start at every word.
 tokens:
-  - '(?<![A-Za-z])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)https?://\w(?:[^\s<>()]|\([^\s<>()]*\))*(?<![?!.,:*_~"''])'
-  - '(?<=^|[\s*_~(])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)www\.\w[^\s<>]*'
-  - '(?<![A-Za-z0-9._+/<:-])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+'
+  - 'h(?<![A-Za-z]h)ttps?://\w(?:[^\s<>()]|\([^\s<>()]*\))*(?<![?!.,:*_~"''])(?<!<[A-Za-z][^<>\n]*>[^<\n]*)'
+  - 'w(?<=(?:^|[\s*_~(])w)ww\.\w[^\s<>]*(?<!<[A-Za-z][^<>\n]*>[^<\n]*)'
+  - '(?<![A-Za-z0-9._+/<:-])(?>[A-Za-z0-9._+-]+)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?<!<[A-Za-z][^<>\n]*>[^<\n]*)'
 action:
   name: edit
   params:
