@@ -1,36 +1,13 @@
-extends: script
+extends: existence
 message: "Give the footnote some text."
 link: https://rumdl.dev/md068/
 level: warning
-# A definition with nothing after its colon, and nothing indented on the
-# line below it.
-scope: raw
-script: |
-  text := import("text")
-  matches := []
-  if text.contains(scope, "[^") {
-    // `fences` is the page's fenced code, each block as where it starts and
-    // ends: Vale's, as `lines` and the rest are.
-    in_code := func(at) {
-      for f in fences { if at >= f[0] && at < f[1] { return true } }
-      return false
-    }
-
-    empty := text.re_compile("(?m)^[ \t>]{0,3}\\[\\^[^\\]\\s]+\\]:[ \t]*$")
-    indented := text.re_compile("^[ \t>]*[ \t]+[^\\s>]")
-    found := empty.find(scope, -1)
-    if found {
-      for m in found {
-        if in_code(m[0].begin) { continue }
-        // The line below, when there is one.
-        below := m[0].end + 1 < len(scope) ? scope[m[0].end+1:] : ""
-        end := text.index(below, "\n")
-        if end >= 0 { below = below[:end] }
-        if indented.match(below) { continue }
-        matches = append(matches, {begin: m[0].begin, end: m[0].end})
-      }
-    }
-  }
+# `raw & footnote.definition` is a definition as written, with the lines
+# under it that are written further in: this one is its label and no more.
+scope: 'raw & footnote.definition'
+nonword: true
+tokens:
+  - '\A[ \t>]*\[\^[^\]\s]+\]:[ \t]*\z'
 tests:
   - name: fires
     input: "Text[^a].\n\n[^a]:\n"

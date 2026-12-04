@@ -8,90 +8,53 @@ scope: raw
 script: |
   text := import("text")
   matches := []
-  if text.contains(scope, "[^") {
-    // `fences` is the page's fenced code, each block as where it starts and
-    // ends: Vale's, as `lines` and the rest are.
-    in_code := func(at) {
-      for f in fences { if at >= f[0] && at < f[1] { return true } }
-      return false
+  // `spans` is the page's footnotes as written: each definition, with the
+  // lines under it that are written further in, and each reference.
+  label := func(s) {
+    written := scope[s.begin:s.end]
+    from := text.index(written, "[^") + 2
+    return written[from:text.index(written, "]")]
+  }
+  // The definitions, the first of each label, and the labels in the order
+  // the page first refers to them.
+  defined := {}
+  definitions := []
+  order := []
+  referred := {}
+  for s in spans {
+    name := label(s)
+    if s.kind == "footnote.definition" {
+      if !defined[name] { definitions = append(definitions, {name: name, begin: s.begin, stop: s.end}) }
+      defined[name] = true
+    } else if s.kind == "footnote.reference" {
+      if !referred[name] { order = append(order, name) }
+      referred[name] = true
     }
-
-    definition := text.re_compile("(?m)^[ \t>]{0,3}\\[\\^([^\\]\\s]+)\\]:")
-    reference := text.re_compile("\\[\\^([^\\]\\s]+)\\]")
-    // The definitions in the order they are written, and where each
-    // one's label ends.
-    defined := {}
-    definitions := []
-    labels := {}
-    found := definition.find(scope, -1)
-    if found {
-      for m in found {
-        if in_code(m[0].begin) { continue }
-        labels[string(m[0].end - 1)] = true
-        name := m[1].text
-        if !defined[name] {
-          end := text.index(scope[m[0].begin:], "\n")
-          end = end < 0 ? len(scope) : m[0].begin + end
-          // The definition runs on over the lines under it that are
-          // written further in.
-          stop := end
-          for stop < len(scope) {
-            next := text.index(scope[stop+1:], "\n")
-            next = next < 0 ? len(scope) : stop + 1 + next
-            line := scope[stop+1:next]
-            if !(text.has_prefix(line, " ") || text.has_prefix(line, "\t")) || text.trim_space(line) == "" { break }
-            stop = next
-          }
-          definitions = append(definitions, {name: name, begin: m[0].begin, end: end, stop: stop})
-        }
-        defined[name] = true
-      }
+  }
+  // The definitions something refers to, where they are, and the order
+  // they should be in.
+  placed := []
+  by := {}
+  for d in definitions {
+    if referred[d.name] {
+      placed = append(placed, d)
+      by[d.name] = d
     }
-    // The labels in the order they are first referred to: not a
-    // definition's own, and not in code.
-    order := []
-    referred := {}
-    found = reference.find(scope, -1)
-    if found {
-      for m in found {
-        if labels[string(m[0].end)] || in_code(m[0].begin) { continue }
-        start := text.last_index(scope[:m[0].begin], "\n") + 1
-        if text.count(scope[start:m[0].begin], "`") % 2 == 1 {
-          rest := scope[m[0].end:]
-          end := text.index(rest, "\n")
-          if end >= 0 { rest = rest[:end] }
-          if text.contains(rest, "`") { continue }
-        }
-        name := m[1].text
-        if !referred[name] { order = append(order, name) }
-        referred[name] = true
-      }
+  }
+  wanted := []
+  for name in order { if defined[name] { wanted = append(wanted, name) } }
+  for k, d in placed {
+    if wanted[k] == d.name { continue }
+    // The fix puts each definition from here on where its turn is, and
+    // leaves what is written between them.
+    fix := ""
+    for j := k; j < len(placed); j++ {
+      from := by[wanted[j]]
+      fix += scope[from.begin:from.stop]
+      if j + 1 < len(placed) { fix += scope[placed[j].stop:placed[j+1].begin] }
     }
-    // The definitions something refers to, where they are, and the order
-    // they should be in.
-    placed := []
-    by := {}
-    for d in definitions {
-      if referred[d.name] {
-        placed = append(placed, d)
-        by[d.name] = d
-      }
-    }
-    wanted := []
-    for name in order { if defined[name] { wanted = append(wanted, name) } }
-    for k, d in placed {
-      if wanted[k] == d.name { continue }
-      // The fix puts each definition from here on where its turn is, and
-      // leaves what is written between them.
-      fix := ""
-      for j := k; j < len(placed); j++ {
-        from := by[wanted[j]]
-        fix += scope[from.begin:from.stop]
-        if j + 1 < len(placed) { fix += scope[placed[j].stop:placed[j+1].begin] }
-      }
-      matches = append(matches, {begin: d.begin, end: placed[len(placed)-1].stop, fix: fix})
-      break
-    }
+    matches = append(matches, {begin: d.begin, end: placed[len(placed)-1].stop, fix: fix})
+    break
   }
 tests:
   - name: fires

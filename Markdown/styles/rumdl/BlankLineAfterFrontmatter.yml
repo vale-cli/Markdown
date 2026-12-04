@@ -1,31 +1,13 @@
-extends: script
+extends: metric
 message: "Put a blank line after the front matter."
 link: https://rumdl.dev/md071/
 level: warning
-# A script, where a pattern looked back to the top of the page from every
-# rule on it.
-scope: raw
-script: |
-  text := import("text")
-  matches := []
-  mark := ""
-  if text.has_prefix(scope, "---\n") { mark = "---" } else if text.has_prefix(scope, "+++\n") { mark = "+++" }
-  if mark != "" {
-    pos := 4
-    for pos < len(scope) {
-      end := text.index(scope[pos:], "\n")
-      line := end < 0 ? scope[pos:] : scope[pos:pos+end]
-      if text.trim_right(line, " \t") == mark {
-        after := pos + len(line) + 1
-        if after < len(scope) && scope[after:after+1] != "\n" {
-          matches = append(matches, {begin: pos, end: pos + len(line)})
-        }
-        break
-      }
-      if end < 0 { break }
-      pos += end + 1
-    }
-  }
+# `raw & frontmatter` is the page's front matter as written, and
+# `blank_after` the empty lines under it.
+scope: 'raw & frontmatter'
+formula: blank_after
+min: 1
+condition: last == 0
 action:
   name: edit
   params:
@@ -38,4 +20,13 @@ tests:
 
   - name: clean
     input: "---\ntitle: T\n---\n\n# Title\n"
+    want: ""
+
+  - name: a comment under it
+    input: "---\ntitle: T\n---\n<!-- vale off -->\n\n# Title\n"
+    want: |
+      3:1:rumdl.BlankLineAfterFrontmatter:Put a blank line after the front matter.
+
+  - name: alone
+    input: "---\ntitle: T\n---\n"
     want: ""
