@@ -2,7 +2,10 @@ extends: existence
 message: "Start the page with a top-level heading, or give it a title in the front matter."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md041.md
 level: warning
-scope: 'raw & doc(:first-block:not(h1)::first-line)'
+# `title_level` is the level of heading a page opens with.
+params:
+  title_level: 1
+scope: 'raw & doc(:first-block:not(h${title_level})::first-line)'
 tests:
   - name: fires
     input: "Text first.\n\n# Title\n"

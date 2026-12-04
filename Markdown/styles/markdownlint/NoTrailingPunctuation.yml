@@ -3,9 +3,12 @@ message: "Don't end a heading with punctuation."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md026.md
 level: warning
 nonword: true
+# `punctuation` is the marks a heading doesn't end with.
+params:
+  punctuation: '.,;:!。，；：！'
 scope: 'raw & doc(:heading)'
 tokens:
-  - '[.,;:!。，；：！][ \t]*#*[ \t]*$'
+  - '[${punctuation}][ \t]*#*[ \t]*$'
 action:
   name: edit
   params:

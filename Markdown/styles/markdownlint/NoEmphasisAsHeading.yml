@@ -5,9 +5,12 @@ level: warning
 nonword: true
 # A paragraph of one line that is all bold or all emphasis, and doesn't end
 # in punctuation.
+# `punctuation` is the marks that end a sentence, which no heading ends with.
+params:
+  punctuation: '.,;:!?。，；：！？'
 scope: 'raw & doc(p:has(> em:only-child:not(:has(*))), p:has(> strong:only-child:not(:has(*))))'
 tokens:
-  - '\A[ \t]*(?:(\*\*|__)(?![\s*_])[^\n\\&]*[^\s*_.,;:!?。，；：！？\\&]\1|([*_])(?![\s*_])[^\n\\&]*[^\s*_.,;:!?。，；：！？\\&]\2)\z'
+  - '\A[ \t]*(?:(\*\*|__)(?![\s*_])[^\n\\&]*[^\s*_${punctuation}\\&]\1|([*_])(?![\s*_])[^\n\\&]*[^\s*_${punctuation}\\&]\2)\z'
 tests:
   - name: fires
     input: "**My section**\n\nText.\n\n_Another section_\n"

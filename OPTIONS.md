@@ -132,31 +132,15 @@ markdownlint.UlIndent[formula] = list_depth * 3 + 4
 ### MD009: `"br_spaces": 0`
 
 ```ini
-markdownlint.NoTrailingSpaces = NO
+markdownlint.NoTrailingSpaces[br_spaces] = 0
 markdownlint.NoTrailingSpacesBlank[br_spaces] = 0
-```
-
-And a rule of your own, `styles/House/NoTrailingSpaces.yml`:
-
-```yaml
-extends: markdownlint.NoTrailingSpaces
-tokens:
-  - '(?=[ \t\u00A0]+$)(?<![ \t\u00A0])[ \t\u00A0]+$'
 ```
 
 ### MD009: `"br_spaces": 3`
 
 ```ini
-markdownlint.NoTrailingSpaces = NO
+markdownlint.NoTrailingSpaces[br_spaces] = 3
 markdownlint.NoTrailingSpacesBlank[br_spaces] = 3
-```
-
-And a rule of your own, `styles/House/NoTrailingSpaces.yml`:
-
-```yaml
-extends: markdownlint.NoTrailingSpaces
-tokens:
-  - '(?=[ \t\u00A0]+$)(?<![ \t\u00A0])(?!   $)[ \t\u00A0]+$'
 ```
 
 ### MD009: `"code_blocks": true`
@@ -431,15 +415,7 @@ markdownlint.SingleTitleFrontMatter = NO
 ### MD026: `"punctuation": ".,;:"`
 
 ```ini
-markdownlint.NoTrailingPunctuation = NO
-```
-
-And a rule of your own, `styles/House/NoTrailingPunctuation.yml`:
-
-```yaml
-extends: markdownlint.NoTrailingPunctuation
-tokens:
-  - '[.,;:][ \t]*#*[ \t]*$'
+markdownlint.NoTrailingPunctuation[punctuation] = `.,;:`
 ```
 
 ## MD027
@@ -510,16 +486,8 @@ markdownlint.BlanksAroundFencesBelow[scope] = raw & doc(pre.fenced) & ~doc(li pr
 ### MD033: `"allowed_elements": ["br", "img", "a"]`
 
 ```ini
-markdownlint.NoInlineHtml = NO
+markdownlint.NoInlineHtml[allowed] = br, img, a
 markdownlint.NoInlineHtmlBlock[allowed] = br, img, a
-```
-
-And a rule of your own, `styles/House/NoInlineHtml.yml`:
-
-```yaml
-extends: markdownlint.NoInlineHtml
-tokens:
-  - '(?=<[A-Za-z])(?<!\\)<(?!(?i:br|img|a)[\s/>])[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"''<>/=]+(?:\s*=\s*(?:"[^"]*"|''[^'']*''|[^\s"''<>=`]+))?)*\s*/?>'
 ```
 
 ### MD033: `"table_allowed_elements": ["br"]`
@@ -533,8 +501,8 @@ And a rule of your own, `styles/House/NoInlineHtmlTable.yml`:
 ```yaml
 extends: markdownlint.NoInlineHtml
 scope: 'raw & doc(table) & ~doc(pre) & ~code & ~url & ~comment & ~math'
-tokens:
-  - '(?=<[A-Za-z])(?<!\\)<(?!(?i:br)[\s/>])[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"''<>/=]+(?:\s*=\s*(?:"[^"]*"|''[^'']*''|[^\s"''<>=`]+))?)*\s*/?>'
+params:
+  allowed: [br]
 ```
 
 ## MD035
@@ -564,14 +532,8 @@ markdownlint.HrStyleUnderscores = YES
 
 ```ini
 markdownlint.HrStyle = NO
-```
-
-And a rule of your own, `styles/House/HrStyleDashes.yml`:
-
-```yaml
-extends: markdownlint.HrStyleDashes
-tokens:
-  - '^[ \t>]*(?!- - -[ \t]*$)[^\s>].*$'
+markdownlint.HrStyleDashes = YES
+markdownlint.HrStyleDashes[style] = - - -
 ```
 
 ## MD036
@@ -579,15 +541,7 @@ tokens:
 ### MD036: `"punctuation": ".,;:!"`
 
 ```ini
-markdownlint.NoEmphasisAsHeading = NO
-```
-
-And a rule of your own, `styles/House/NoEmphasisAsHeading.yml`:
-
-```yaml
-extends: markdownlint.NoEmphasisAsHeading
-tokens:
-  - '\A[ \t]*(?:(\*\*|__)(?![\s*_])[^\n\\&]*[^\s*_.,;:!\\&]\1|([*_])(?![\s*_])[^\n\\&]*[^\s*_.,;:!\\&]\2)\z'
+markdownlint.NoEmphasisAsHeading[punctuation] = `.,;:!`
 ```
 
 ## MD040
@@ -637,7 +591,7 @@ tokens:
 ### MD041: `"level": 2`
 
 ```ini
-markdownlint.FirstLineHeading[scope] = raw & doc(:first-block:not(h2)::first-line)
+markdownlint.FirstLineHeading[title_level] = 2
 markdownlint.FirstLineHeadingHtml[title_level] = 2
 ```
 
@@ -839,16 +793,7 @@ The two still differ on: a label in an HTML block, an alert's label, and one tha
 ### MD052: `"ignored_labels": ["x", "todo"]`
 
 ```ini
-markdownlint.ReferenceLinksImages = NO
-```
-
-And a rule of your own, `styles/House/ReferenceLinksImages.yml`:
-
-```yaml
-extends: markdownlint.ReferenceLinksImages
-ignorecase: true
-tokens:
-  - '\A(?![\s\S]*\[(?:x|todo)\](?:\[\])?\z)[\s\S]'
+markdownlint.ReferenceLinksImages[ignored_labels] = x, todo
 ```
 
 ## MD053
@@ -856,15 +801,7 @@ tokens:
 ### MD053: `"ignored_definitions": ["//", "unused"]`
 
 ```ini
-markdownlint.LinkImageReferenceDefinitions = NO
-```
-
-And a rule of your own, `styles/House/LinkImageReferenceDefinitions.yml`:
-
-```yaml
-extends: markdownlint.LinkImageReferenceDefinitions
-tokens:
-  - '(?<=\A\[)(?!(?://|unused)\])[^\]]+'
+markdownlint.LinkImageReferenceDefinitions[ignored_definitions] = //, unused
 ```
 
 ## MD054
@@ -936,15 +873,7 @@ markdownlint.TablePipeStyle[prefer] = no_leading_or_trailing
 ### MD059: `"prohibited_texts": ["click here", "read more"]`
 
 ```ini
-markdownlint.DescriptiveLinkText = NO
-```
-
-And a rule of your own, `styles/House/DescriptiveLinkText.yml`:
-
-```yaml
-extends: markdownlint.DescriptiveLinkText
-tokens:
-  - '(?<![\\!])\[[ \t]*(?:click here|read more)[ \t]*\](?=\(|\[)'
+markdownlint.DescriptiveLinkText[prohibited_texts] = click here, read more
 ```
 
 ## MD060

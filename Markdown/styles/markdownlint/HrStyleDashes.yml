@@ -3,9 +3,12 @@ message: "Write a horizontal rule as '---'."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md035.md
 level: warning
 nonword: true
+# `style` is the one way a rule is written.
+params:
+  style: '---'
 scope: 'raw & doc(hr)'
 tokens:
-  - '^[ \t>]*(?!---[ \t]*$)[^\s>].*$'
+  - '^[ \t>]*(?!${style}[ \t]*$)[^\s>].*$'
 tests:
   - name: fires
     input: "One.\n\n***\n"

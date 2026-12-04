@@ -5,11 +5,14 @@ level: warning
 nonword: true
 # `[text][label]` and `[label][]`, where the page defines no such label.
 # A task's `[x]` is not a label.
+# `ignored_labels` are labels that are no link's: a task's `[x]`.
+params:
+  ignored_labels: [x]
 scope:
   - 'raw & link.full.undefined'
   - 'raw & link.collapsed.undefined'
 tokens:
-  - '\A(?![\s\S]*\[[xX]\](?:\[\])?\z)[\s\S]'
+  - '\A(?![\s\S]*\[(?i:${ignored_labels})\](?:\[\])?\z)[\s\S]'
 tests:
   - name: fires
     input: "A [link][missing] here.\n\nAn ![image][Gone] there, and a [collapsed][] one.\n\nA [link that\nwraps][missing] here.\n\n[other]: https://example.com\n"

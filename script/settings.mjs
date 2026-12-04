@@ -19,9 +19,6 @@ const DEFINITIONS = String.raw`
 const HEADINGS = "scope: 'raw & doc(h1, h2, h3, h4, h5, h6)'";
 const TABLES = `scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'`;
 const STERN = String.raw`  - '^(?:[#>\s]*\s)?\S*$'`;
-const ALLOWED = String.raw`tokens:
-  - '(?=<[A-Za-z])(?<!\\)<(?!(?i:br|img|a)[\s/>])[A-Za-z][A-Za-z0-9-]*(?:\s+[^\s"''<>/=]+(?:\s*=\s*(?:"[^"]*"|''[^'']*''|[^\s"''<>=`+"`"+String.raw`]+))?)*\s*/?>'`;
-
 // Sections for a page whose front matter has a key, as the package has
 // them for `title`.
 const titled = (key, lines) => [key, key[0].toUpperCase() + key.slice(1)].map((k) => `[*.md if .Meta.${k} != nil]\n${m(lines).join("\n")}\n\n`).join("");
@@ -63,8 +60,8 @@ export const SETTINGS = [
   { md: "MD007", option: { start_indented: true }, ini: m(["UlIndent[formula] = list_depth * 2 + 2"]) },
   { md: "MD007", option: { start_indented: true, start_indent: 4, indent: 3 }, ini: m(["UlIndent[formula] = list_depth * 3 + 4"]) },
 
-  { md: "MD009", option: { br_spaces: 0 }, ini: m(["NoTrailingSpaces = NO", "NoTrailingSpacesBlank[br_spaces] = 0"]), rules: { NoTrailingSpaces: "extends: markdownlint.NoTrailingSpaces\ntokens:\n  - '(?=[ \\t\\u00A0]+$)(?<![ \\t\\u00A0])[ \\t\\u00A0]+$'\n" } },
-  { md: "MD009", option: { br_spaces: 3 }, ini: m(["NoTrailingSpaces = NO", "NoTrailingSpacesBlank[br_spaces] = 3"]), rules: { NoTrailingSpaces: "extends: markdownlint.NoTrailingSpaces\ntokens:\n  - '(?=[ \\t\\u00A0]+$)(?<![ \\t\\u00A0])(?!   $)[ \\t\\u00A0]+$'\n" } },
+  { md: "MD009", option: { br_spaces: 0 }, ini: m(["NoTrailingSpaces[br_spaces] = 0", "NoTrailingSpacesBlank[br_spaces] = 0"]) },
+  { md: "MD009", option: { br_spaces: 3 }, ini: m(["NoTrailingSpaces[br_spaces] = 3", "NoTrailingSpacesBlank[br_spaces] = 3"]) },
   { md: "MD009", option: { code_blocks: true }, apart: 16, asideWhy: "a comment written in a code block, which markdownlint empties before it reads the lines", ini: m(["NoTrailingSpaces[scope] = raw & ~comment"]) },
   { md: "MD009", option: { list_item_empty_lines: true }, why: "an empty line is no part of the item it is in" },
   { md: "MD009", option: { strict: true }, why: "two spaces that break no line: the rule reads a line, not what follows it" },
@@ -145,7 +142,7 @@ export const SETTINGS = [
   },
   { md: "MD025", option: { front_matter_title: "" }, tail: titled("title", ["SingleTitle = YES", "SingleTitleFrontMatter = NO"]) },
 
-  { md: "MD026", option: { punctuation: ".,;:" }, ini: m(["NoTrailingPunctuation = NO"]), rules: { NoTrailingPunctuation: "extends: markdownlint.NoTrailingPunctuation\ntokens:\n  - '[.,;:][ \\t]*#*[ \\t]*$'\n" } },
+  { md: "MD026", option: { punctuation: ".,;:" }, ini: m(["NoTrailingPunctuation[punctuation] = `.,;:`"]) },
 
   { md: "MD027", option: { list_items: false }, ini: m(["NoMultipleSpaceBlockquoteList = NO", "NoMultipleSpaceBlockquote[scope] = raw & doc(blockquote p, blockquote h1, blockquote h2, blockquote h3, blockquote h4, blockquote h5, blockquote h6, blockquote table) & ~doc(blockquote li, pre, li blockquote *)"]) },
 
@@ -161,22 +158,21 @@ export const SETTINGS = [
   {
     md: "MD033",
     option: { allowed_elements: ["br", "img", "a"] },
-    ini: m(["NoInlineHtml = NO", "NoInlineHtmlBlock[allowed] = br, img, a"]),
-    rules: { NoInlineHtml: from("NoInlineHtml", ALLOWED) },
+    ini: m(["NoInlineHtml[allowed] = br, img, a", "NoInlineHtmlBlock[allowed] = br, img, a"]),
   },
   {
     md: "MD033",
     option: { table_allowed_elements: ["br"] },
     ini: m(["NoInlineHtml[scope] = raw & doc(body) & ~doc(pre, table) & ~code & ~url & ~comment & ~math"]),
-    rules: { NoInlineHtmlTable: from("NoInlineHtml", `scope: 'raw & doc(table) & ~doc(pre) & ~code & ~url & ~comment & ~math'\n${ALLOWED.replace("br|img|a", "br")}`) },
+    rules: { NoInlineHtmlTable: from("NoInlineHtml", "scope: 'raw & doc(table) & ~doc(pre) & ~code & ~url & ~comment & ~math'\nparams:\n  allowed: [br]") },
   },
 
   { md: "MD035", option: { style: "---" }, ini: m(["HrStyle = NO", "HrStyleDashes = YES"]) },
   { md: "MD035", option: { style: "***" }, ini: m(["HrStyle = NO", "HrStyleAsterisks = YES"]) },
   { md: "MD035", option: { style: "___" }, ini: m(["HrStyle = NO", "HrStyleUnderscores = YES"]) },
-  { md: "MD035", option: { style: "- - -" }, ini: m(["HrStyle = NO"]), rules: { HrStyleDashes: "extends: markdownlint.HrStyleDashes\ntokens:\n  - '^[ \\t>]*(?!- - -[ \\t]*$)[^\\s>].*$'\n" } },
+  { md: "MD035", option: { style: "- - -" }, ini: m(["HrStyle = NO", "HrStyleDashes = YES", "HrStyleDashes[style] = - - -"]) },
 
-  { md: "MD036", option: { punctuation: ".,;:!" }, ini: m(["NoEmphasisAsHeading = NO"]), rules: { NoEmphasisAsHeading: "extends: markdownlint.NoEmphasisAsHeading\ntokens:\n  - '\\A[ \\t]*(?:(\\*\\*|__)(?![\\s*_])[^\\n\\\\&]*[^\\s*_.,;:!\\\\&]\\1|([*_])(?![\\s*_])[^\\n\\\\&]*[^\\s*_.,;:!\\\\&]\\2)\\z'\n" } },
+  { md: "MD036", option: { punctuation: ".,;:!" }, ini: m(["NoEmphasisAsHeading[punctuation] = `.,;:!`"]) },
 
   { md: "MD040", option: { allowed_languages: ["sh", "console", "yaml", "json", "text"] }, rules: { FencedCodeLanguageAllowed: languages("sh|console|yaml|json|text") } },
   {
@@ -199,7 +195,7 @@ tokens:
     md: "MD041",
     option: { level: 2 },
     ini: m([
-      "FirstLineHeading[scope] = raw & doc(:first-block:not(h2)::first-line)",
+      "FirstLineHeading[title_level] = 2",
       "FirstLineHeadingHtml[title_level] = 2",
     ]),
   },
@@ -266,9 +262,9 @@ tokens:
     aside: /^> \[!|<\/?code>|\[\\|\[\^/,
     asideWhy: "a label in an HTML block, an alert's label, and one that opens with a backslash or a caret",
     ini: m(["ReferenceLinksImages = NO"]), rules: { ReferenceLinksImages: "extends: markdownlint.ReferenceLinksImages\nscope:\n  - 'raw & link.full.undefined'\n  - 'raw & link.collapsed.undefined'\n  - 'raw & link.shortcut.undefined'\n" } },
-  { md: "MD052", option: { ignored_labels: ["x", "todo"] }, ini: m(["ReferenceLinksImages = NO"]), rules: { ReferenceLinksImages: "extends: markdownlint.ReferenceLinksImages\nignorecase: true\ntokens:\n  - '\\A(?![\\s\\S]*\\[(?:x|todo)\\](?:\\[\\])?\\z)[\\s\\S]'\n" } },
+  { md: "MD052", option: { ignored_labels: ["x", "todo"] }, ini: m(["ReferenceLinksImages[ignored_labels] = x, todo"]) },
 
-  { md: "MD053", option: { ignored_definitions: ["//", "unused"] }, ini: m(["LinkImageReferenceDefinitions = NO"]), rules: { LinkImageReferenceDefinitions: "extends: markdownlint.LinkImageReferenceDefinitions\ntokens:\n  - '(?<=\\A\\[)(?!(?://|unused)\\])[^\\]]+'\n" } },
+  { md: "MD053", option: { ignored_definitions: ["//", "unused"] }, ini: m(["LinkImageReferenceDefinitions[ignored_definitions] = //, unused"]) },
 
   { md: "MD054", option: { autolink: false }, ini: m(["LinkImageStyleNoAutolink = YES"]) },
   { md: "MD054", option: { inline: false }, ini: m(["LinkImageStyleNoInline = YES"]) },
@@ -282,7 +278,7 @@ tokens:
   { md: "MD055", option: { style: "leading_and_trailing" }, ini: m(["TablePipeStyle[prefer] = leading_and_trailing"]) },
   { md: "MD055", option: { style: "no_leading_or_trailing" }, ini: m(["TablePipeStyle[prefer] = no_leading_or_trailing"]) },
 
-  { md: "MD059", option: { prohibited_texts: ["click here", "read more"] }, ini: m(["DescriptiveLinkText = NO"]), rules: { DescriptiveLinkText: "extends: markdownlint.DescriptiveLinkText\ntokens:\n  - '(?<![\\\\!])\\[[ \\t]*(?:click here|read more)[ \\t]*\\](?=\\(|\\[)'\n" } },
+  { md: "MD059", option: { prohibited_texts: ["click here", "read more"] }, ini: m(["DescriptiveLinkText[prohibited_texts] = click here, read more"]) },
 
   { md: "MD060", option: { style: "aligned" }, ini: m(["TableColumnStyle = NO", "TableColumnStyleAligned = YES"]) },
   { md: "MD060", option: { style: "compact" }, ini: m(["TableColumnStyle = NO", "TableColumnStyleCompact = YES"]) },

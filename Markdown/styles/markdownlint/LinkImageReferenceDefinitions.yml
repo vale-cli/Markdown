@@ -4,6 +4,10 @@ link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md053.md
 level: warning
 nonword: true
 # A definition no link on the page uses. `[//]: #` is a comment.
+# `ignored_definitions` are labels kept though nothing uses them: `[//]:`
+# is how a comment is written.
+params:
+  ignored_definitions: ['//']
 scope: 'raw & link.definition.unused'
 # The fix takes out the line the definition opens on, as markdownlint's does.
 action:
@@ -11,7 +15,7 @@ action:
   params:
     - line
 tokens:
-  - '(?<=\A\[)(?!//\])[^\]]+'
+  - '(?<=\A\[)(?!(?:${ignored_definitions})\])[^\]]+'
 tests:
   - name: fires
     input: "Text.\n\n[unused]: https://example.com\n"
