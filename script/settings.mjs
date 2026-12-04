@@ -139,7 +139,7 @@ export const SETTINGS = [
     md: "MD025",
     option: { level: 2 },
     ini: m([
-      "SingleTitle[scope] = raw & doc(body > section:first-child:has(> h2:first-child) ~ section h2, body > .frontmatter + section:has(> h2:first-child) ~ section h2)",
+      "SingleTitle[scope] = raw & doc(section:has(> h2:first-block) ~ section h2)",
       "SingleTitleFrontMatter[scope] = raw & doc(h2)",
     ]),
   },
@@ -199,7 +199,7 @@ tokens:
     md: "MD041",
     option: { level: 2 },
     ini: m([
-      "FirstLineHeading[scope] = raw & doc(body > :first-child:not(section):not(.frontmatter)::first-line, body > section:first-child > :first-child:not(h2)::first-line, body > .frontmatter + :not(section)::first-line, body > .frontmatter + section > :first-child:not(h2)::first-line)",
+      "FirstLineHeading[scope] = raw & doc(:first-block:not(h2)::first-line)",
       "FirstLineHeadingHtml[title_level] = 2",
     ]),
   },

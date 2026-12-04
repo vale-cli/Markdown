@@ -3,7 +3,7 @@ message: "A page has one top-level heading."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md025.md
 level: warning
 # markdownlint asks for one title only of a page that opens with one.
-scope: 'raw & doc(body > section:first-child:has(> h1:first-child) ~ section:has(> h1) > h1, body > .frontmatter + section:has(> h1:first-child) ~ section:has(> h1) > h1)'
+scope: 'raw & doc(section:has(> h1:first-block) ~ section > h1)'
 tests:
   - name: fires
     input: "# Title\n\nText.\n\n# Another\n"

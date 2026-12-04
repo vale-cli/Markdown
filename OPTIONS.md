@@ -408,7 +408,7 @@ markdownlint.BlanksAroundHeadingsAbove[condition] = first == 0 || after_front_ma
 ### MD025: `"level": 2`
 
 ```ini
-markdownlint.SingleTitle[scope] = raw & doc(body > section:first-child:has(> h2:first-child) ~ section h2, body > .frontmatter + section:has(> h2:first-child) ~ section h2)
+markdownlint.SingleTitle[scope] = raw & doc(section:has(> h2:first-block) ~ section h2)
 markdownlint.SingleTitleFrontMatter[scope] = raw & doc(h2)
 ```
 
@@ -637,7 +637,7 @@ tokens:
 ### MD041: `"level": 2`
 
 ```ini
-markdownlint.FirstLineHeading[scope] = raw & doc(body > :first-child:not(section):not(.frontmatter)::first-line, body > section:first-child > :first-child:not(h2)::first-line, body > .frontmatter + :not(section)::first-line, body > .frontmatter + section > :first-child:not(h2)::first-line)
+markdownlint.FirstLineHeading[scope] = raw & doc(:first-block:not(h2)::first-line)
 markdownlint.FirstLineHeadingHtml[title_level] = 2
 ```
 
