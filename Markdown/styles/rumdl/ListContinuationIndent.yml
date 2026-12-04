@@ -11,8 +11,12 @@ scope: raw
 script: |
   text := import("text")
   matches := []
-  if text.contains(scope, "\n") {
+  // Only a line that is indented can be reported, and a page with none
+  // is not read.
+  if text.contains(scope, "\n ") || text.contains(scope, "\n\t") {
     item := text.re_compile("^( *)([-*+]|[0-9]{1,9}[.)])( +|$)")
+    footnote := text.re_compile("^\\[\\^[^\\]]+\\]:")
+    box := text.re_compile("^\\[[ xX]\\] ")
     rule := text.re_compile("^ *(-( *-){2,}|\\*( *\\*){2,}|_( *_){2,}) *$")
     // The open items, outermost first: where each one's marker is, and
     // where its text starts.
@@ -35,11 +39,14 @@ script: |
       }
       // How far in the line starts, a tab reaching the next multiple of four.
       rest := text.trim_left(written, " \t")
-      n := 0
-      for c in written[:len(written) - len(rest)] {
-        if c == '\t' { n += 4 - n % 4 } else { n++ }
+      lead := written[:len(written) - len(rest)]
+      n := len(lead)
+      if text.contains(lead, "\t") {
+        n = 0
+        for c in lead {
+          if c == '\t' { n += 4 - n % 4 } else { n++ }
+        }
       }
-      line := text.repeat(" ", n) + rest
       // `line_code` is Vale's: 1 inside fenced code, 2 on a fence's own line.
       if line_code[i] == 1 { continue }
       if comment {
@@ -59,7 +66,8 @@ script: |
         continue
       }
       if html || note { continue }
-      if line_code[i] != 2 && (block.match(rest) || text.re_match("^\\[\\^[^\\]]+\\]:", rest)) {
+      // Each is asked only of a line that opens as it does.
+      if line_code[i] != 2 && ((rest[:1] == "<" && block.match(rest)) || (text.has_prefix(rest, "[^") && footnote.match(rest))) {
         html = rest[:1] == "<"
         note = !html
         blank = false
@@ -98,14 +106,16 @@ script: |
       // A quotation that is not inside an item, and all it holds.
       if text.has_prefix(rest, ">") && (!top || n <= top.indent) { continue }
       // Only a line that opens with a marker's first character is asked.
-      m := text.contains("-*+0123456789", rest[:1]) ? item.find(line) : undefined
+      // The line with its indentation as spaces, which is what is measured.
+      line := text.contains("-*+0123456789", rest[:1]) ? text.repeat(" ", n) + rest : undefined
+      m := line ? item.find(line) : undefined
       if m && !rule.match(line) {
         for len(stack) > 0 && n < stack[len(stack)-1].content { stack = stack[:len(stack)-1] }
         mark := m[0][2].text
         content := n + len(mark) + len(m[0][3].text)
         if len(m[0][3].text) > 4 || len(m[0][3].text) == 0 { content = n + len(mark) + 1 }
         // A task's text may be lined up with what follows its box.
-        task := content < len(line) && text.re_match("^\\[[ xX]\\] ", line[content:]) ? content + 4 : content
+        task := content < len(line) && box.match(line[content:]) ? content + 4 : content
         stack = append(stack, {indent: n, content: content, task: task})
         under = false
       } else {
