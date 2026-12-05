@@ -17,7 +17,7 @@ Add the package to your configuration file and run `vale sync`, then name the st
 StylesPath = styles
 MinAlertLevel = suggestion
 
-Packages = https://github.com/vale-cli/Markdown/releases/latest/download/Markdown.zip
+Packages = Markdown
 
 [*.md]
 BasedOnStyles = markdownlint, rumdl
