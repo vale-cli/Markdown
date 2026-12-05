@@ -2,6 +2,8 @@
 
 Markdown linters as [Vale](https://github.com/vale-cli/vale) styles: the rules each tool enforces, written as Vale rules and named as the tool names them.
 
+These styles are for teams that already run Vale and want their markup rules in the same pass. If Markdown is all you lint, `markdownlint` and `rumdl` are the right tools, and every rule here is tested against their output.
+
 | Style | Tool | Rules, options, and differences |
 | ----- | ---- | ------------------------------- |
 | `markdownlint` | [`markdownlint`](https://github.com/DavidAnson/markdownlint) 0.42.2 ([LICENSE](https://github.com/DavidAnson/markdownlint/blob/main/LICENSE)) | [docs/markdownlint.md](docs/markdownlint.md) |
@@ -53,12 +55,6 @@ $ vale fix --apply docs
 
 Thirty-nine of the tools' rules are fixed, and each fix is held to the
 tool's own.
-
-## Moving from markdownlint
-
-`script/migrate-comments.mjs` rewrites inline `markdownlint-disable` and
-`markdownlint-enable` comments as Vale's. See
-[Moving from markdownlint](docs/markdownlint.md#moving-from-markdownlint).
 
 ## Development
 

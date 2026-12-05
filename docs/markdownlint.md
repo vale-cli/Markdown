@@ -5,7 +5,6 @@ The rules of [`markdownlint`](https://github.com/DavidAnson/markdownlint) 0.42.2
 - [Rules](#rules)
 - [Options](#options)
 - [Fixes](#fixes)
-- [Moving from markdownlint](#moving-from-markdownlint)
 - [Differences from markdownlint](#differences-from-markdownlint)
 
 ## Rules
@@ -175,20 +174,6 @@ rule on by default that `markdownlint` has a fix for:
 
 One fix differs from `markdownlint`'s: the blank line it puts between a
 heading and a quotation beside it is `>`, and here it is empty.
-
-## Moving from markdownlint
-
-An inline `<!-- markdownlint-disable MD013 -->` becomes
-`<!-- vale markdownlint.LineLength = NO -->`, and `markdownlint-enable`
-becomes `= YES`. `script/migrate-comments.mjs` rewrites them in place, by
-number or by alias, keeping every line where it is:
-
-```console
-$ node script/migrate-comments.mjs .vale.ini docs
-```
-
-It reads your `.vale.ini` to name only the rules you run, and leaves a
-comment about a rule you don't run as it is.
 
 ## Differences from markdownlint
 

@@ -16,7 +16,6 @@ status=0
 
 if [ -d "$root/script/node_modules" ]; then
 	(cd "$root/script" && node compare.mjs) || status=1
-	(cd "$root/script" && node --test migrate-comments.test.mjs >/dev/null && echo "ok   migrate-comments") || status=1
 	# What each rule's fix leaves of the pages it is tested on, against what
 	# the tool's own fix leaves.
 	(cd "$root/script" && VALE="$vale" node fix.mjs | tail -1) || status=1
