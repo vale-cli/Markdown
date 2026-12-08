@@ -54,7 +54,7 @@ export const SETTINGS = [
   { md: "MD004", option: { style: "asterisk" }, ...LIST, ini: m(["UlStyle[prefer] = asterisk"]) },
   { md: "MD004", option: { style: "plus" }, ...LIST, ini: m(["UlStyle[prefer] = plus"]) },
   { md: "MD004", option: { style: "dash" }, ini: m(["UlStyle[prefer] = dash"]) },
-  { md: "MD004", option: { style: "sublist" }, why: "a marker would be held against the list above it, and a rule reads one list" },
+  { md: "MD004", option: { style: "sublist" }, ini: m(["UlStyle = NO", "UlStyleSublist = YES"]) },
 
   { md: "MD007", option: { indent: 4 }, ini: m(["UlIndent[formula] = list_depth * 4", "UlIndentSameLine = NO"]) },
   { md: "MD007", option: { start_indented: true }, ini: m(["UlIndent[formula] = list_depth * 2 + 2"]) },

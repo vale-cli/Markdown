@@ -11,6 +11,7 @@ export const RULES = {
   HeadingStyleSetextWithAtx: { md: "MD003", options: {"style": "setext_with_atx"}, off: true },
   HeadingStyleSetextWithAtxClosed: { md: "MD003", options: {"style": "setext_with_atx_closed"}, off: true },
   UlStyle: { md: "MD004" },
+  UlStyleSublist: { md: "MD004", options: {"style": "sublist"}, off: true },
   ListIndent: { md: "MD005" },
   UlIndent: { md: "MD007" },
   UlIndentSameLine: { md: "MD007" },

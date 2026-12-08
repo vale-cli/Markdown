@@ -18,6 +18,7 @@ can be set to check in more than one way, it is several rules here:
   `CodeBlockStyle`, `CodeFenceStyle`, `EmphasisStyle`, `StrongStyle`, and
   `UlStyle`. For `HeadingStyle`, `HrStyle`, `OlPrefix`, and
   `TableColumnStyle` each other value is a rule of its own, which is off.
+  `UlStyle`'s `sublist` is `UlStyleSublist`, which is off.
 - `HeadingIncrementFrontMatter` and `SingleTitleFrontMatter` are on only for
   a page whose front matter gives it a title, which the package's
   configuration decides.
@@ -30,7 +31,7 @@ can be set to check in more than one way, it is several rules here:
 - `MD054` reports nothing until a way of writing a link is ruled out, so
   each of its options is a rule that is off: `LinkImageStyleNoInline` is
   `inline: false`.
-- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnStyle`, `TablePipeStyle`
+- `CommandsShowOutput`, `FirstLineHeadingHtml`, `LinkImageReferenceDefinitionsDuplicate`, `LineLengthTableLabel`, `LinkImageStyleNoShortcut`, `NoInlineHtmlBlock`, `NoTrailingSpacesBlank`, `ReferenceLinksImages`, `TableColumnStyle`, `TablePipeStyle`, `UlStyleSublist`
   are `script` rules; the rest are `existence`, `metric`, `consistency`,
   `occurrence`, `conditional`, and `substitution`.
 
@@ -38,7 +39,7 @@ can be set to check in more than one way, it is several rules here:
 | ------------------- | ----- | ----- |
 | `MD001` | `heading-increment` | `HeadingIncrement`, `HeadingIncrementFrontMatter` (off) |
 | `MD003` | `heading-style` | `HeadingStyle`, `HeadingStyleAtx` (off), `HeadingStyleAtxClosed` (off), `HeadingStyleSetext` (off) |
-| `MD004` | `ul-style` | `UlStyle` |
+| `MD004` | `ul-style` | `UlStyle`, `UlStyleSublist` (off) |
 | `MD005` | `list-indent` | `ListIndent` |
 | `MD007` | `ul-indent` | `UlIndent`, `UlIndentSameLine` |
 | `MD009` | `no-trailing-spaces` | `NoTrailingSpaces`, `NoTrailingSpacesBlank` |
@@ -93,7 +94,7 @@ can be set to check in more than one way, it is several rules here:
 ## Options
 
 [OPTIONS.md](../OPTIONS.md) has the setting for each option `markdownlint`
-has: 85 of its 91, each held to `markdownlint` over the same pages by
+has: 86 of its 91, each held to `markdownlint` over the same pages by
 `script/options.mjs`. This is how they are written.
 
 A rule is switched off, or given a level, as any Vale rule is:
@@ -155,7 +156,7 @@ swap:
   github: GitHub
 ```
 
-Six options have no setting: `MD004`'s `sublist`, `MD009`'s `strict` and
+Five options have no setting: `MD009`'s `strict` and
 `list_item_empty_lines`, `MD010`'s `spaces_per_tab` (it changes only the
 fix), `MD030`'s `ul_multi` and `ol_multi` where they differ from the
 single ones, and `MD060`'s `aligned_delimiter`.

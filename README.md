@@ -41,7 +41,7 @@ markdownlint.UlStyle[prefer] = dash
 ```
 
 [OPTIONS.md](OPTIONS.md) has the setting for each option `markdownlint` has,
-85 of its 91.
+86 of its 91.
 
 ## Fixes
 

@@ -19,7 +19,7 @@ markdownlint.LineLength[max] = 100
 Where a setting is a rule of your own, it goes in a style of yours,
 `House` here, that is added to `BasedOnStyles`.
 
-85 of the 91 have a setting. The 6 that have none say why.
+86 of the 91 have a setting. The 5 that have none say why.
 
 ## MD001
 
@@ -104,7 +104,10 @@ markdownlint.UlStyle[prefer] = dash
 
 ### MD004: `"style": "sublist"`
 
-No setting: a marker would be held against the list above it, and a rule reads one list.
+```ini
+markdownlint.UlStyle = NO
+markdownlint.UlStyleSublist = YES
+```
 
 ## MD007
 
