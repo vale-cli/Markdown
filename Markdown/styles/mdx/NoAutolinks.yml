@@ -1,0 +1,20 @@
+extends: existence
+message: "Write '%s' as a full link: MDX reads angle brackets as a tag."
+link: https://mdxjs.com/docs/what-is-mdx/#markdown
+level: error
+nonword: true
+scope: 'raw & ~doc(pre) & ~code'
+tokens:
+  - '<(?:[A-Za-z][A-Za-z0-9+.-]{1,31}://[^\s<>]*|mailto:[^\s<>]+|[^\s<>@/="]+@[^\s<>/="]+\.[^\s<>/="]+)>'
+tests:
+  - name: fires
+    format: mdx
+    input: "# Title\n\nSee <https://example.com> or <me@example.com>.\n"
+    want: |
+      3:5:mdx.NoAutolinks:Write '<https://example.com>' as a full link: MDX reads angle brackets as a tag.
+      3:30:mdx.NoAutolinks:Write '<me@example.com>' as a full link: MDX reads angle brackets as a tag.
+
+  - name: clean
+    format: mdx
+    input: "# Title\n\nSee [the site](https://example.com), https://example.com and <Link to=\"a@b.c\" />.\n"
+    want: ""

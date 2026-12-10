@@ -8,6 +8,7 @@ These styles are for teams that already run Vale and want their markup rules in 
 | ----- | ---- | ------------------------------- |
 | `markdownlint` | [`markdownlint`](https://github.com/DavidAnson/markdownlint) 0.42.2 ([LICENSE](https://github.com/DavidAnson/markdownlint/blob/main/LICENSE)) | [docs/markdownlint.md](docs/markdownlint.md) |
 | `rumdl` | [`rumdl`](https://github.com/rvben/rumdl) 0.3.8 ([LICENSE](https://github.com/rvben/rumdl/blob/main/LICENSE)), the rules it has beyond `markdownlint`'s | [docs/rumdl.md](docs/rumdl.md) |
+| `mdx` | What [MDX](https://mdxjs.com/docs/what-is-mdx/#markdown) takes differently from Markdown | [docs/mdx.md](docs/mdx.md) |
 
 ## Getting Started
 
@@ -21,6 +22,13 @@ Packages = Markdown
 
 [*.md]
 BasedOnStyles = markdownlint, rumdl
+```
+
+For MDX, add the `mdx` style. The package switches off the Markdown rules that don't hold there:
+
+```ini
+[*.mdx]
+BasedOnStyles = markdownlint, rumdl, mdx
 ```
 
 ## Rules

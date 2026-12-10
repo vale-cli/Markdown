@@ -1,0 +1,26 @@
+extends: existence
+message: "Put code between fences: MDX reads an indented line as a paragraph."
+link: https://mdxjs.com/docs/what-is-mdx/#markdown
+level: warning
+nonword: true
+# Inside a component, a line is indented to show what holds it.
+scope: 'raw & doc(section > p, body > p)'
+tokens:
+  - '\A(?: {4,}|\t)\S[^\n]*'
+tests:
+  - name: fires
+    format: mdx
+    input: "# Title\n\nText.\n\n    console.log(1)\n\nMore.\n"
+    want: |
+      5:1:mdx.NoIndentedCode:Put code between fences: MDX reads an indented line as a paragraph.
+
+  - name: a page with no heading
+    format: mdx
+    input: "Text.\n\n    console.log(1)\n"
+    want: |
+      3:1:mdx.NoIndentedCode:Put code between fences: MDX reads an indented line as a paragraph.
+
+  - name: clean
+    format: mdx
+    input: "# Title\n\nText.\n\n```js\nconsole.log(1)\n```\n\n- An item.\n\n    Its second paragraph.\n\n<Steps>\n  <Step title=\"One\">\n    Go to the page and sign in.\n  </Step>\n</Steps>\n"
+    want: ""

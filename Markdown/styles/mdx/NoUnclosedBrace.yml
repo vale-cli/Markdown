@@ -1,0 +1,21 @@
+extends: existence
+message: "Escape this '{', as '\\{', or close it: MDX reads it as the start of an expression."
+link: https://mdxjs.com/docs/what-is-mdx/#markdown
+level: error
+nonword: true
+# A brace nothing in its block closes. One that is closed is an
+# expression, and what it holds is JavaScript's to judge.
+scope: 'raw & ~doc(pre) & ~code & ~math'
+tokens:
+  - '(?<!\\)\{(?!(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})'
+tests:
+  - name: fires
+    format: mdx
+    input: "# Title\n\nA bare { brace.\n"
+    want: |
+      3:8:mdx.NoUnclosedBrace:Escape this '{', as '\{', or close it: MDX reads it as the start of an expression.
+
+  - name: clean
+    format: mdx
+    input: "# Title\n\nIn {year}, \\{ escaped, `{` in code and <Chart style={{color: 'red'}} />.\n\n{/* a comment */}\n"
+    want: ""

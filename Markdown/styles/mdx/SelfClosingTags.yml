@@ -1,0 +1,20 @@
+extends: existence
+message: "Close this tag, as '<%s />': MDX reads tags as JSX."
+link: https://mdxjs.com/docs/what-is-mdx/#markdown
+level: error
+nonword: true
+scope: 'raw & ~doc(pre) & ~code'
+tokens:
+  - '(?<=<)(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)(?=(?:\s(?:[^<>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*)?(?<!/)>)'
+tests:
+  - name: fires
+    format: mdx
+    input: "# Title\n\nOne<br>\ntwo.\n\n<img src=\"a.png\" alt=\"A > B\">\n"
+    want: |
+      3:5:mdx.SelfClosingTags:Close this tag, as '<br />': MDX reads tags as JSX.
+      6:2:mdx.SelfClosingTags:Close this tag, as '<img />': MDX reads tags as JSX.
+
+  - name: clean
+    format: mdx
+    input: "# Title\n\nOne<br />\ntwo.\n\n<img src=\"a.png\" alt=\"A\" />\n\n<hr/>\n\nWrite `<br>` in HTML.\n"
+    want: ""
