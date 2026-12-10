@@ -6,54 +6,39 @@ level: warning
 # refers to has no turn, and is FootnoteValidationUnused's.
 scope: raw
 script: |
-  text := import("text")
   matches := []
-  // `spans` is the page's footnotes as written: each definition, with the
-  // lines under it that are written further in, and each reference.
-  label := func(s) {
-    written := scope[s.begin:s.end]
-    from := text.index(written, "[^") + 2
-    return written[from:text.index(written, "]")]
-  }
-  // The definitions, the first of each label, and the labels in the order
-  // the page first refers to them.
-  defined := {}
-  definitions := []
+  // The labels in the order the page first refers to them.
   order := []
   referred := {}
-  for s in spans {
-    name := label(s)
-    if s.kind == "footnote.definition" {
-      if !defined[name] { definitions = append(definitions, {name: name, begin: s.begin, stop: s.end}) }
-      defined[name] = true
-    } else if s.kind == "footnote.reference" {
-      if !referred[name] { order = append(order, name) }
-      referred[name] = true
+  for l in links {
+    if l.kind == "footnote" && !referred[l.text] {
+      order = append(order, l.text)
+      referred[l.text] = true
     }
   }
-  // The definitions something refers to, where they are, and the order
-  // they should be in.
+  // The definitions something refers to, the first of each label, and
+  // the order they should be in.
   placed := []
   by := {}
   for d in definitions {
-    if referred[d.name] {
+    if d.kind == "footnote" && referred[d.label] && !by[d.label] {
       placed = append(placed, d)
-      by[d.name] = d
+      by[d.label] = d
     }
   }
   wanted := []
-  for name in order { if defined[name] { wanted = append(wanted, name) } }
+  for name in order { if by[name] { wanted = append(wanted, name) } }
   for k, d in placed {
-    if wanted[k] == d.name { continue }
+    if wanted[k] == d.label { continue }
     // The fix puts each definition from here on where its turn is, and
     // leaves what is written between them.
     fix := ""
     for j := k; j < len(placed); j++ {
-      from := by[wanted[j]]
-      fix += scope[from.begin:from.stop]
-      if j + 1 < len(placed) { fix += scope[placed[j].stop:placed[j+1].begin] }
+      turn := by[wanted[j]]
+      fix += scope[turn.from:turn.to]
+      if j + 1 < len(placed) { fix += scope[placed[j].to:placed[j+1].from] }
     }
-    matches = append(matches, {begin: d.begin, end: placed[len(placed)-1].stop, fix: fix})
+    matches = append(matches, {begin: d.from, end: placed[len(placed)-1].to, fix: fix})
     break
   }
 tests:
