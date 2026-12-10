@@ -2,7 +2,7 @@ extends: metric
 message: "Break this line of code: it runs past the limit."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
 level: warning
-scope: 'raw & doc(pre) & ~doc(li[id^="fn"] *)'
+scope: 'raw & doc(pre) & ~doc(li[id^="fn"] *, .footnote *)'
 formula: wrap
 max: 80
 tests:

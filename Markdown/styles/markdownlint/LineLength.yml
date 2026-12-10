@@ -8,7 +8,7 @@ level: warning
 # The second scope is what no block holds: a comment, or HTML.
 # A footnote is passed over whole, as a definition is.
 scope:
-  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table, li[id^="fn"], li[id^="fn"] *)'
+  - 'raw & doc(p, li, dd, dt, blockquote) & ~doc(pre, table, li[id^="fn"], li[id^="fn"] *, .footnote, .footnote *)'
   - 'raw & ~doc(body)'
 formula: wrap
 max: 80

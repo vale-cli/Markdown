@@ -5,7 +5,7 @@ level: warning
 # Two spaces for each list a bulleted item is inside. `list_depth` is how
 # many, from 0. A list inside a numbered one is left alone, and so is
 # one in a footnote.
-scope: 'raw & doc(ul > li::first-line) & ~doc(ol, li[id^="fn"] *)'
+scope: 'raw & doc(ul > li::first-line) & ~doc(ol, li[id^="fn"] *, .footnote *)'
 # The formula is how far in the item should be, and the fix puts it there,
 # after a quotation's `>`. An item that opens with a second marker is left.
 formula: list_depth * 2

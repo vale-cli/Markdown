@@ -2,7 +2,7 @@ extends: metric
 message: "Shorten this row: it runs past the limit."
 link: https://github.com/DavidAnson/markdownlint/blob/main/doc/md013.md
 level: warning
-scope: 'raw & doc(table) & ~doc(li[id^="fn"] *) & ~code & ~math'
+scope: 'raw & doc(table) & ~doc(li[id^="fn"] *, .footnote *) & ~code & ~math'
 formula: wrap
 max: 80
 # A row that holds a link is nobody's to break. `[text]` is a link when

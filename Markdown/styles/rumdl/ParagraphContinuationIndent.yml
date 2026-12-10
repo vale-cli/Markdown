@@ -3,7 +3,7 @@ message: "Start this line of the paragraph at the margin."
 link: https://rumdl.dev/md085/
 level: warning
 nonword: true
-scope: 'raw & doc(p) & ~doc(li, blockquote, pre)'
+scope: 'raw & doc(p) & ~doc(li, blockquote, pre, .footnote)'
 tokens:
   - '(?<=\n)[ \t]+(?=\S)'
 tests:
@@ -13,5 +13,5 @@ tests:
       2:1:rumdl.ParagraphContinuationIndent:Start this line of the paragraph at the margin.
 
   - name: clean
-    input: "A paragraph\ncontinued at the margin.\n\n- item\n  continued\n"
+    input: "A paragraph\ncontinued at the margin.\n\n- item\n  continued\n\nA note[^1].\n\n[^1]: A footnote,\n    continued.\n"
     want: ""

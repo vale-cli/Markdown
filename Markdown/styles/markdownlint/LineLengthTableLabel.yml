@@ -9,7 +9,7 @@ level: warning
 params:
   limit: 80
   stern: false
-scope: 'raw & doc(table) & ~doc(li[id^="fn"] *)'
+scope: 'raw & doc(table) & ~doc(li[id^="fn"] *, .footnote *)'
 script: |
   text := import("text")
   matches := []
