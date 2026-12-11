@@ -3,8 +3,9 @@ message: "Put code between fences: MDX reads an indented line as a paragraph."
 link: https://mdxjs.com/docs/what-is-mdx/#markdown
 level: warning
 nonword: true
-# Inside a component, a line is indented to show what holds it.
-scope: 'raw & doc(section > p, body > p)'
+# Inside a component or a list item, a line is indented to show what
+# holds it.
+scope: 'raw & doc(section > p, body > p) & ~doc(li p)'
 tokens:
   - '\A(?: {4,}|\t)\S[^\n]*'
 tests:

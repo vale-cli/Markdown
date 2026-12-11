@@ -5,7 +5,8 @@ level: error
 nonword: true
 scope: 'raw & ~doc(pre) & ~code'
 tokens:
-  - '<!--'
+  # Not one written inside a comment of MDX's own.
+  - '(?<!\{/\*(?:(?!\*/\})[\s\S])*)<!--'
 tests:
   - name: fires
     format: mdx
@@ -15,5 +16,5 @@ tests:
 
   - name: clean
     format: mdx
-    input: "# Title\n\n{/* a comment */}\n\nWrite `<!--` in HTML.\n\n```html\n<!-- here -->\n```\n"
+    input: "# Title\n\n{/* a comment */}\n\n{/* <!-- kept --> */}\n\nWrite `<!--` in HTML.\n\n```html\n<!-- here -->\n```\n"
     want: ""

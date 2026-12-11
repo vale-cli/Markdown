@@ -3,18 +3,20 @@ message: "Escape this '<', as '\\<': MDX reads it as the start of a tag."
 link: https://mdxjs.com/docs/what-is-mdx/#markdown
 level: error
 nonword: true
+# A '<' with a space after it is text: only one set against what follows
+# is read as a tag.
 scope: 'raw & ~doc(pre) & ~code & ~math'
 tokens:
-  - '(?<![\\<])<(?![A-Za-z/$_>!])'
+  - '(?<![\\<])<(?![A-Za-z/$_>!\s])'
 tests:
   - name: fires
     format: mdx
-    input: "# Title\n\nWhen a < b, or under <5.\n"
+    input: "# Title\n\nUnder <5, or <=5.\n"
     want: |
-      3:8:mdx.NoBareAngleBracket:Escape this '<', as '\<': MDX reads it as the start of a tag.
-      3:22:mdx.NoBareAngleBracket:Escape this '<', as '\<': MDX reads it as the start of a tag.
+      3:7:mdx.NoBareAngleBracket:Escape this '<', as '\<': MDX reads it as the start of a tag.
+      3:14:mdx.NoBareAngleBracket:Escape this '<', as '\<': MDX reads it as the start of a tag.
 
   - name: clean
     format: mdx
-    input: "# Title\n\nWhen a \\< b, `a < b`, <Chart />, </div> and <></>.\n\n> A quotation.\n"
+    input: "# Title\n\nWhen a \\< b, a < b, `a <b`, <Chart />, </div> and <></>.\n\n> A quotation.\n"
     want: ""

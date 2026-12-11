@@ -8,10 +8,10 @@ nonword: true
 # names one: `markdownlint.TablePipeStyle[prefer] = leading_and_trailing`.
 scope: 'raw & doc(table)'
 options:
-  leading_and_trailing: '(?m:^[ \t>]*\|.*(?<!\\)\|[ \t]*$)'
-  leading_only: '(?m:^[ \t>]*\|(?:.*(?:[^|\s]|\\\|))?[ \t]*$)'
-  trailing_only: '(?m:^[ \t>]*[^|\s>].*(?<!\\)\|[ \t]*$)'
-  no_leading_or_trailing: '(?m:^[ \t>]*[^|\s>](?:.*(?:[^|\s]|\\\|))?[ \t]*$)'
+  leading_and_trailing: '(?m:^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?=\|))?\|.*(?<!\\)\|[ \t]*$)'
+  leading_only: '(?m:^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?=\|))?\|(?:.*(?:[^|\s]|\\\|))?[ \t]*$)'
+  trailing_only: '(?m:^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?=\|))?[^|\s>].*(?<!\\)\|[ \t]*$)'
+  no_leading_or_trailing: '(?m:^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+(?=\|))?[^|\s>](?:.*(?:[^|\s]|\\\|))?[ \t]*$)'
 tests:
   - name: fires
     input: "| a | b |\n|---|---|\n1 | 2\n| 3 | 4\n\nText.\n\nc | d\n--|--\n5 | 6\n"
@@ -39,4 +39,8 @@ tests:
     params:
       prefer: no_leading_or_trailing
     input: "a | b\n--|--\n1 | 2\n"
+    want: ""
+
+  - name: a table that opens a list item
+    input: "- One.\n- | a | b |\n  |---|---|\n  | 1 | 2 |\n"
     want: ""

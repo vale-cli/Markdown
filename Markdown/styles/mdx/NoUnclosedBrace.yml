@@ -4,10 +4,11 @@ link: https://mdxjs.com/docs/what-is-mdx/#markdown
 level: error
 nonword: true
 # A brace nothing in its block closes. One that is closed is an
-# expression, and what it holds is JavaScript's to judge.
+# expression, and what it holds is JavaScript's to judge: a brace in one
+# of its strings opens nothing.
 scope: 'raw & ~doc(pre) & ~code & ~math'
 tokens:
-  - '(?<!\\)\{(?!(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})'
+  - '(?<!\\)\{(?!(?:(?<=[:(,\[=+?]\s*)(?:''[^''\n]*[{}][^''\n]*''|"[^"\n]*[{}][^"\n]*"|`[^`]*[{}][^`]*`)|[^{}]|\{(?:(?<=[:(,\[=+?]\s*)(?:''[^''\n]*[{}][^''\n]*''|"[^"\n]*[{}][^"\n]*"|`[^`]*[{}][^`]*`)|[^{}]|\{(?:(?<=[:(,\[=+?]\s*)(?:''[^''\n]*[{}][^''\n]*''|"[^"\n]*[{}][^"\n]*"|`[^`]*[{}][^`]*`)|[^{}])*\})*\})*\})'
 tests:
   - name: fires
     format: mdx
@@ -18,4 +19,9 @@ tests:
   - name: clean
     format: mdx
     input: "# Title\n\nIn {year}, \\{ escaped, `{` in code and <Chart style={{color: 'red'}} />.\n\n{/* a comment */}\n"
+    want: ""
+
+  - name: a brace in a string
+    format: mdx
+    input: "# Title\n\n<Card\n  snippets={[\n    { text: 'function Id() {' },\n    { text: 'return 1' },\n  ]}\n/>\n"
     want: ""
