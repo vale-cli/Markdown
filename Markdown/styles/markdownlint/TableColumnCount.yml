@@ -17,3 +17,7 @@ tests:
   - name: clean
     input: "| a | b |\n|---|---|\n| 1 | 2 |\n"
     want: ""
+
+  - name: a table that opens a list item
+    input: "- One.\n- | a | b |\n  |---|---|\n  | 1 | 2 |\n"
+    want: ""
