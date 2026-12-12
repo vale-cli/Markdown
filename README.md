@@ -1,5 +1,17 @@
 # Markdown [![Build + Test](https://github.com/vale-cli/Markdown/actions/workflows/main.yml/badge.svg)](https://github.com/vale-cli/Markdown/actions/workflows/main.yml) ![Vale version](https://img.shields.io/badge/vale-%3E%3D%20v3.30.0-blue.svg) ![license](https://img.shields.io/github/license/mashape/apistatus.svg)
 
+> [!IMPORTANT]
+> This package is deprecated. Its rules are now part of [Markup](https://github.com/vale-cli/Markup), which holds the markup rules for every format Vale reads. This repository gets no further changes.
+
+The `markdownlint`, `rumdl` and `mdx` styles are unchanged there, with the same names, so a project switches by changing one line:
+
+```ini
+Packages = Markup
+
+[*.md]
+BasedOnStyles = markdownlint, rumdl
+```
+
 Markdown linters as [Vale](https://github.com/vale-cli/vale) styles: the rules each tool enforces, written as Vale rules and named as the tool names them.
 
 These styles are for teams that already run Vale and want their markup rules in the same pass. If Markdown is all you lint, `markdownlint` and `rumdl` are the right tools, and every rule here is tested against their output.
