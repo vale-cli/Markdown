@@ -13,11 +13,7 @@ jobs:
       # The license travels inside the archive users install.
       - run: cp LICENSE Markdown/
 
-      # GitHub serves the asset for `markdown.zip` too, and Vale looks for a
-      # directory named after the URL, so the archive carries both spellings.
-      # The copy needs the runner's case-sensitive filesystem.
-      - run: cp -r Markdown markdown
-      - run: zip -r Markdown.zip Markdown markdown -x "*.DS_Store"
+      - run: zip -r Markdown.zip Markdown -x "*.DS_Store"
 
       - name: Upload style to release
         uses: svenstaro/upload-release-action@v2
